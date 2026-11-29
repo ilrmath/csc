@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時間割 入れ替えツール｜2026年度 時間割 ver4.0</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--line:#dbe2eb;--ink:#1f2d3d;--sub:#5b6b80;--accent:#2563eb;--ok:#15803d;--ng:#b91c1c;
+--g1:#dbeafe;--g1i:#1e4e8c;--g2:#dcfce7;--g2i:#166534;--g3:#fef3c7;--g3i:#854d0e;--g4:#f3e8ff;--g4i:#6b21a8;--g5:#ffe4e6;--g5i:#9f1239}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:#1f2d3d;color:#fff;padding:10px 24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;position:sticky;top:0;z-index:55;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header h1{font-size:15px;margin:0;font-weight:700;color:#c5d0de;white-space:nowrap;padding-right:22px;border-right:1px solid #3a4d66;cursor:help;line-height:1.3}
+header h1 small{display:block;font-size:11px;font-weight:400;color:#8fa1b8}
+.htask{flex:1;min-width:280px}
+header .chip{background:#2f4157;color:#dbe4ef;font-size:11.5px;padding:2px 9px}
+header .chip.cat{background:#fff;color:#1f2d3d;font-weight:700}
+header .chip.stars{background:#4a3c12;color:#ffd666}
+header .chip.done{background:#14532d;color:#bbf7d0}
+header .chip.state.r{background:#7f1d1d;color:#fecaca}header .chip.state.g{background:#14532d;color:#bbf7d0}
+header .taskhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 3px}
+.htitle{font-size:13px;color:#c5d0de;font-weight:700;margin-right:4px}
+.goal{display:flex;align-items:baseline;gap:10px;margin:5px 0 4px}
+.todo{flex:none;background:#facc15;color:#1f2d3d;font-weight:800;font-size:13px;padding:3px 10px;border-radius:6px;position:relative;top:-2px}
+#goal{font-size:19px;font-weight:700;color:#fff;line-height:1.45}
+#goal b{color:#fde68a}
+.finish{font-size:12.5px;color:#b8c5d6;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.finish b{color:#fff}
+.hnav{display:flex;align-items:center;gap:8px}
+header .prog{font-size:13px;background:#2f4157;padding:6px 12px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.hbtn{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid #4a5f7a;background:#2f4157;color:#fff;cursor:pointer;white-space:nowrap}
+.hbtn:hover{background:#41587a}
+.hbtn.primary{background:var(--accent);border-color:var(--accent)}
+.hbtn.primary:hover{background:#1d4ed8}
+.layout{padding:16px;max-width:1900px;margin:auto}
+#tasklist h3{font-size:12px;color:var(--sub);margin:12px 6px 4px;letter-spacing:.05em}
+#tasklist h3:first-child{margin-top:0}
+.listhead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.listhead b{font-size:15px;flex:1}
+.float:not(.floating) #tasklist .cols{columns:3 260px;column-gap:14px}
+.float:not(.floating) #tasklist h3{break-after:avoid}.titem{break-inside:avoid}
+.titem{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:7px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;line-height:1.35}
+.titem:hover{background:#eef3fb}
+.titem.active{background:#dbe7fb;font-weight:700}
+.titem .chk{color:var(--ok);font-weight:700}
+.titem .st{color:#d29b00;font-size:11px;letter-spacing:-1px}
+.side-foot{border-top:1px solid var(--line);margin-top:10px;padding:8px 6px 2px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub)}
+.linkbtn{border:0;background:none;color:var(--sub);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px;padding:0}
+main{min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.panel h3{font-size:15px;margin:0 0 4px}
+.chip{font-size:12px;padding:3px 9px;border-radius:12px;background:#eef2f7;color:#40536b}
+#story{margin:0 0 10px;line-height:1.7;color:#334458}
+.taskgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.box h4{margin:0 0 6px;font-size:12px;color:var(--sub);letter-spacing:.05em}
+#conds,#rules{list-style:none;margin:0;padding:0}
+#conds li,#rules li{display:flex;gap:8px;align-items:baseline;padding:3px 0;line-height:1.5}
+.mk{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;text-align:center;font-size:12px;font-weight:700;flex:none}
+.ok .mk{background:#dcfce7;color:var(--ok)}.ng .mk{background:#fee2e2;color:var(--ng)}.wn .mk{background:#fef3c7;color:#a16207}
+li .val{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+li.ng .val{color:var(--ng)}
+details.tip{margin-top:10px;font-size:13px;color:#334458}
+details.tip summary{cursor:pointer;color:var(--accent)}
+details.tip p{margin:6px 0 0;line-height:1.7;background:#f6f9ff;border-left:3px solid var(--accent);padding:8px 10px;border-radius:0 6px 6px 0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button.btn{font:inherit;font-size:13px;padding:7px 13px;border:1px solid #bac7d6;border-radius:7px;background:#fff;cursor:pointer;color:var(--ink)}
+button.btn:hover{background:#edf4ff}
+button.btn:disabled{opacity:.4;cursor:default}
+button.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.btn.small{font-size:12px;padding:4px 9px}
+.toggles{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:8px}
+.toggle{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#334458;cursor:pointer}
+.spacer{flex:1}
+#stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.stat{font-size:12px;padding:4px 10px;border-radius:6px;background:#f1f4f8}
+.stat b{font-size:14px;margin-left:3px}
+.stat.bad{background:#fee2e2;color:var(--ng)}
+.stat.good{background:#dcfce7;color:var(--ok)}
+#message{min-height:1.6em;margin:10px 0 0;line-height:1.6;font-size:13px}
+#message.warn{color:var(--ng)}
+#message.info{color:#1e4e8c}
+#message .step{display:block}
+#win{display:none;margin-top:12px;background:linear-gradient(90deg,#dcfce7,#ecfdf5);border:1px solid #86efac;border-radius:10px;padding:12px 14px;align-items:center;gap:14px;flex-wrap:wrap}
+#win.show{display:flex}
+#win strong{font-size:17px;color:var(--ok)}
+.sub{font-size:12px;color:var(--sub);margin:0 0 8px;line-height:1.6}
+/* 依頼づくり・交換案 */
+#builder{border:1px dashed #9db6df;background:#f7faff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+#builder h4{margin:0 0 6px;font-size:13px}
+#builder .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+#builder select,#builder input[type=text]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid #bac7d6;border-radius:6px;background:#fff}
+.slotpick{display:grid;grid-template-columns:28px repeat(6,32px);gap:2px;font-size:11px}
+.slotpick span{text-align:center;color:var(--sub);line-height:24px}
+.slotpick button{height:24px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;font-size:10.5px;cursor:pointer;padding:0;color:#334458}
+.slotpick button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.slotpick button.ls{background:#eef2f7}
+.slotpick button.ls.on{background:var(--accent)}
+.slotpick button.x{background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 3px,#e2e8f0 3px,#e2e8f0 6px);color:#94a3b8}
+.tpick{max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px 6px;columns:4 110px;font-size:12px}
+.tpick label{display:block;white-space:nowrap}
+#plans{margin-top:10px}
+.plan{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:6px;font-size:12.5px;background:#fbfcfe}
+.plan.on{border-color:#8b5cf6;box-shadow:0 0 0 2px #ddd6fe}
+.plan .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.plan .ph b{font-size:13px}
+.plan ol{margin:4px 0 0;padding-left:20px;line-height:1.6;color:#334458}
+/* 表 */
+.tblbar{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin:6px 0 8px;font-size:12.5px}
+.tblbar select,.tblbar input{font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid #bac7d6;border-radius:6px}
+.seg{display:inline-flex;border:1px solid #bac7d6;border-radius:7px;overflow:hidden}
+.seg button{border:0;background:#fff;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid #bac7d6}
+.seg button.on{background:#1f2d3d;color:#fff}
+.hidden-note{color:var(--sub);font-size:12px}
+.scroll{overflow-x:auto;padding-bottom:4px}
+table.tt{border-collapse:separate;border-spacing:2px;table-layout:fixed;min-width:1600px;width:100%}
+table.tt th{font-size:12px;color:#526278;font-weight:600}
+table.tt th.name{width:96px;text-align:left;padding-left:6px}
+table.tt th.tot{width:70px}
+table.tt th.day{background:#eef2f7;border-radius:5px;padding:4px 0;font-size:13px;color:#2c3e55}
+table.tt th.per{font-size:11px;padding:2px 0}
+table.tt th.focus{color:#a15c00;background:#fff1cc;border-radius:4px}
+.p0{border-left:3px solid #8ea0b6!important}
+table.tt tbody th{text-align:left;padding:3px 6px;border-radius:6px;background:#f6f8fb;line-height:1.2;position:sticky;left:0;z-index:3;box-shadow:2px 0 0 #fff}
+table.tt tbody th b{font-size:12.5px}
+table.tt tbody th small{display:block;font-weight:400;color:#6b7a8f;font-size:10.5px}
+table.tt tbody th.focus{background:#fff1cc}
+table.tt tbody th.markrow{background:#fee2e2;color:var(--ng)}
+table.tt tbody tr.gsep th,table.tt tbody tr.gsep td{border-top:2px solid #94a3b8}
+td{height:40px;border:1px solid #e1e7ee;border-radius:5px;background:#fafbfd;text-align:center;vertical-align:middle;padding:1px;position:relative;font-size:12px}
+td.fcol{background:#fffaf0}td.frow{background:#fffdf6}td.fboth{background:#fff3d6}
+td.slot{cursor:pointer;user-select:none}
+td.slot:hover{outline:2px solid #9db6df}
+.pieces{display:flex;gap:1px;height:34px}
+.piece{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;font-weight:700;cursor:grab;overflow:hidden;white-space:nowrap;line-height:1.1;position:relative}
+.piece b{font-size:11.5px}.piece small{font-size:9.5px;font-weight:500;opacity:.85}
+.piece:active{cursor:grabbing}
+.g1{background:var(--g1);color:var(--g1i)}.g2{background:var(--g2);color:var(--g2i)}.g3{background:var(--g3);color:var(--g3i)}.g4{background:var(--g4);color:var(--g4i)}.g5{background:var(--g5);color:var(--g5i)}
+.piece.jt{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0) 0 5px,rgba(255,255,255,.55) 5px 9px)}
+.piece .nn{position:absolute;top:0;right:1px;font-size:8.5px;font-weight:700;opacity:.8}
+.piece.mt{background:#e0e7ff;color:#3730a3}
+.piece.sv{background:#fff;color:#64748b;border:1.5px dashed #94a3b8;cursor:grab}
+.piece.bk{background:#e9edf2;color:#94a3b8;cursor:not-allowed;font-weight:500}
+.piece.rk{background:repeating-linear-gradient(45deg,#eef1f5,#eef1f5 4px,#e2e7ee 4px,#e2e7ee 8px);color:#8492a6;cursor:not-allowed;font-weight:500}
+.piece.pick{outline:3px solid var(--accent);outline-offset:-3px}
+.piece.conflict{box-shadow:inset 0 0 0 2px #dc2626}
+.piece.locked{cursor:not-allowed}
+.dash{color:#cfd7e2}
+.orig{position:absolute;left:1px;right:1px;bottom:-1px;font-size:8.5px;color:#8a6a3a;white-space:nowrap;overflow:hidden;line-height:1;background:rgba(255,255,255,.7)}
+td.vacated{background:#fff3e6!important;border:2px dashed #ea8a3a}
+td.changed{box-shadow:inset 0 0 0 2px #14b8a6}
+td.recent{border:2px solid var(--accent)}
+td.split{border:2px solid #dc2626!important;background:#fff5f5!important}
+#teachers td.split::after,#groups td.split::after{content:"重複";position:absolute;top:-7px;right:-4px;background:#dc2626;color:#fff;font-size:9px;font-weight:700;padding:0 4px;border-radius:6px;line-height:14px;z-index:2}
+td.swarn{box-shadow:inset 0 0 0 2px #f59e0b}
+.dupnote{display:block;font-size:10px;font-weight:700;color:#b45309;margin-top:1px}
+th.dupgrow{animation:pulseDup 1.8s ease-in-out infinite}
+@keyframes pulseDup{0%,100%{background:#fff7ed}50%{background:#fed7aa}}
+body.noglow th.dupgrow{animation:none;background:#ffedd5}
+td.mark::before{content:"";position:absolute;inset:-1px;border:2px solid #f43f5e;border-radius:6px;pointer-events:none}
+td.hint{box-shadow:inset 0 0 0 3px #8b5cf6!important}
+td.cand-fill{background:#e8f8ee!important;outline:2px dashed #16a34a}
+td.cand-over{background:#f3f7fd!important;outline:1px dashed #94a3b8}
+td.cand-join{background:#eaf2ff!important;outline:2px dashed var(--accent)}
+td.cand-chain{background:#eefbf3!important;outline:2px dashed #16a34a}
+td.cand-ng{opacity:.35;cursor:not-allowed}
+.cn{position:absolute;top:-6px;left:-3px;background:#16a34a;color:#fff;font-size:9px;font-weight:700;border-radius:6px;padding:0 4px;line-height:13px;z-index:2;pointer-events:none}
+td.tot{font-weight:700;background:#f6f8fb;font-size:13px}
+td.tot small{display:block;font-weight:400;font-size:9.5px;color:#7a889b;letter-spacing:-.03em}
+td.empty{background:#fff1d6;color:#9a5a00;border:1px solid #e9a23b;font-weight:700;font-size:11px}
+.cpiece{flex:1;min-width:0;border-radius:4px;display:flex;flex-direction:column;justify-content:center;line-height:1.12;cursor:pointer;overflow:hidden;position:relative}
+.cpiece b{font-size:11px;white-space:nowrap;overflow:hidden}
+.cpiece small{font-size:9.5px;opacity:.85;white-space:nowrap;overflow:hidden}
+.cpiece.half{background:#fee2e2;color:var(--ng)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--sub);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:18px;height:14px;border-radius:3px;border:1px solid #cbd5e1}
+#history{margin:0;padding-left:22px;max-height:180px;overflow:auto;font-size:13px;line-height:1.7;color:#334458}
+#history:empty::before{content:"まだ移動していません。";color:var(--sub);margin-left:-22px}
+details.rules summary{cursor:pointer;font-weight:700}
+details.rules ul{line-height:1.8;margin:8px 0 0;padding-left:20px;color:#334458}
+/* フローティング課題パネル */
+.fhead{display:none}
+.float.floating{position:fixed;z-index:60;width:500px;max-width:calc(100vw - 16px);max-height:calc(100vh - 110px);overflow:auto;margin:0;padding:0;box-shadow:0 12px 36px rgba(15,30,50,.28),0 2px 6px rgba(15,30,50,.12);border-color:#b8c6d8}
+.float .fhead{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;background:#1f2d3d;color:#fff;border-radius:11px 11px 0 0;user-select:none;position:sticky;top:0;z-index:2}
+.float.floating .fhead{cursor:move;touch-action:none}
+.float.min .fhead{border-radius:11px}
+.grip{opacity:.6;font-size:14px}
+.ftitle{font-weight:700;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsum{font-size:12px;white-space:nowrap;display:flex;gap:4px}
+.fsum span{background:#2f4157;border-radius:10px;padding:1px 8px}
+.float.floating:not(.min) .fsum{display:none}
+.fsum .g{background:#15803d}.fsum .r{background:#b91c1c}
+.fbtn{border:0;background:#2f4157;color:#fff;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1;flex:none}
+.fbtn:hover{background:#41587a}
+#fdock{width:auto;min-width:26px;padding:0 7px;font-size:12px;font-weight:700}
+.fbtn.on{background:var(--accent)!important;color:#fff!important}
+.float .fbody{padding:14px 16px}
+.float.min .fbody{display:none}
+.float.floating .taskgrid{grid-template-columns:1fr;gap:10px}
+.float.floating #story{font-size:13px}
+.float:not(.floating) .fhead{background:#eef2f7;color:var(--ink)}
+.float:not(.floating) .fhead .fbtn{background:#dbe3ee;color:var(--ink)}
+.float:not(.floating) .fhead .fsum span{background:#dbe3ee;color:var(--ink)}
+.float:not(.floating) .fhead .fsum .g{background:#dcfce7;color:var(--ok)}.float:not(.floating) .fhead .fsum .r{background:#fee2e2;color:var(--ng)}
+.float:not(.floating){padding:0}
+/* 発光 */
+.glow::after,.glowA::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:pulse 1.8s ease-in-out infinite}
+.glow::after{box-shadow:inset 0 0 0 2px #f43f5e,0 0 9px 2px rgba(244,63,94,.6);background:rgba(244,63,94,.2)}
+.glowA::after{box-shadow:inset 0 0 0 2px #f59e0b,0 0 9px 2px rgba(245,158,11,.6);background:rgba(245,158,11,.2)}
+@keyframes pulse{0%,100%{opacity:.08}50%{opacity:1}}
+td.empty.pulse{animation:pulseBg 1.8s ease-in-out infinite}
+@keyframes pulseBg{0%,100%{background:#fff4df}50%{background:#ffd28a}}
+th.glowrow{animation:pulseRow 1.8s ease-in-out infinite}
+@keyframes pulseRow{0%,100%{background:#fff1f2}50%{background:#fecdd3}}
+body.noglow .glow::after,body.noglow .glowA::after{animation:none;opacity:.55}
+body.noglow td.empty.pulse,body.noglow th.glowrow{animation:none}
+@media (prefers-reduced-motion:reduce){.glow::after,.glowA::after,td.empty.pulse,th.glowrow,th.dupgrow{animation:none;opacity:.6}}
+@media (max-width:820px){.taskgrid{grid-template-columns:1fr}.layout{padding:8px}}
+
+.hstat{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1}
+.hstat .chip{background:#2f4157;color:#dbe4ef;font-size:12.5px;padding:4px 11px;border-radius:14px}
+.hstat .chip.r{background:#7f1d1d;color:#fecaca}.hstat .chip.g{background:#14532d;color:#bbf7d0}.hstat .chip.req{background:#fff;color:#1f2d3d;font-weight:700}
+/* 解消が必要な列 */
+#issues{margin-top:10px}
+#issues .ih{font-size:12px;color:var(--sub);margin-bottom:4px}
+.ichip{display:inline-flex;gap:6px;align-items:baseline;border:1px solid #fdba74;background:#fff7ed;color:#9a3412;border-radius:8px;padding:4px 9px;margin:0 6px 6px 0;font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
+.ichip b{font-size:13px}
+.ichip:hover{background:#ffedd5}
+.ichip.ok{border-color:#86efac;background:#f0fdf4;color:var(--ok);cursor:default}
+table.tt th.per{position:relative}
+table.tt th.colwarn{background:#ffedd5;color:#9a3412;border-radius:4px;animation:pulseColH 1.8s ease-in-out infinite}
+td.colwarn{animation:pulseCol 1.8s ease-in-out infinite}
+@keyframes pulseCol{0%,100%{background-color:#fffaf3}50%{background-color:#ffe8cc}}
+@keyframes pulseColH{0%,100%{background:#fff1e0}50%{background:#fed7aa}}
+body.noglow td.colwarn{animation:none;background-color:#fff4e6}
+body.noglow th.colwarn{animation:none}
+@media (prefers-reduced-motion:reduce){td.colwarn,th.colwarn{animation:none}}
+.mvb{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9.5px;font-weight:700;color:#fff;border-radius:6px;padding:0 4px;line-height:14px;white-space:nowrap;z-index:2;font-style:normal}
+.mvb.from{background:#ea8a3a}.mvb.to{background:var(--accent)}.mvb.both{background:#7c3aed}
+table.tt thead tr:nth-child(2) th{padding-top:6px}
+th.flash,td.flash{outline:3px solid #f97316!important;outline-offset:-1px}
+#reqbox{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+#reqbox>summary{cursor:pointer;font-weight:700;font-size:13px}
+#reqcur{margin-top:8px}
+
+#probpanel.floating{width:430px;max-height:46vh}
+.psum{font-size:12px;white-space:nowrap;display:flex;gap:4px}
+.psum span{border-radius:10px;padding:1px 8px;background:#2f4157}
+.psum .r{background:#b91c1c}.psum .g{background:#15803d}.psum .w{background:#a16207}
+.pgrp{margin:0 0 10px}
+.pgrp h5{margin:0 0 4px;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.pgrp h5 .n{margin-left:auto;font-weight:700}
+.pgrp.ng h5{color:var(--ng)}.pgrp.wn h5{color:#a16207}
+.pitem{display:block;width:100%;text-align:left;border:1px solid #fde2c8;background:#fffaf5;border-radius:7px;padding:4px 8px;margin:0 0 4px;font:inherit;font-size:12.5px;color:#334458;cursor:pointer;line-height:1.45}
+.pitem:hover{background:#ffedd5;border-color:#fdba74}
+.pitem b{color:#9a3412;margin-right:6px}
+.pgrp.wn .pitem{border-color:#fde68a;background:#fffdf0}
+.pok{color:var(--ok);font-weight:700;font-size:13px;padding:6px 0}
+.pmore{font-size:12px;color:var(--sub)}
+td.hol{background-image:repeating-linear-gradient(45deg,rgba(241,245,249,.9) 0 4px,rgba(226,232,240,.9) 4px 8px)}
+.holmark{margin:auto;color:#94a3b8;font-size:11px}
+td.holx{border:2px solid #be185d!important}
+.holb{position:absolute;bottom:-6px;right:-3px;background:#be185d;color:#fff;font-size:8.5px;font-weight:700;border-radius:6px;padding:0 4px;line-height:13px;z-index:2;pointer-events:none}
+table.tt th.name{width:112px}
+.holsel{display:block;font:inherit;font-size:10.5px;padding:0 2px;margin-top:2px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#40536b;max-width:100px}
+.holsel.chg{border-color:#ea8a3a;background:#fff7ed;color:#9a3412;font-weight:700}
+tr.rowflash th,tr.rowflash td{outline:2px solid #f97316}
+.relbar{display:inline-flex;gap:6px;align-items:center;background:#eaf2ff;border:1px solid #9db6df;color:#1e4e8c;border-radius:7px;padding:2px 4px 2px 9px;font-size:12.5px;font-weight:700}
+
+/* 曜日・時限の見出しを固定 */
+.scroll.sticky{max-height:calc(100vh - 120px);overflow:auto;overscroll-behavior:contain}
+.scroll.sticky table.tt thead th{position:sticky;z-index:4;background-color:#fff}
+.scroll.sticky table.tt thead tr:first-child th{top:0;height:26px}
+.scroll.sticky table.tt thead tr:nth-child(2) th{top:28px;z-index:5}
+.scroll.sticky table.tt thead th.name{left:0;z-index:7}
+.scroll.sticky table.tt thead th.day{background-color:#eef2f7}
+.scroll.sticky table.tt thead th.focus{background-color:#fff1cc}
+.scroll.sticky table.tt thead tr:first-child th::after{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:2px;background:#fff}
+.sbox{margin-top:10px;border:1px dashed #94a3b8;border-radius:9px;padding:7px 10px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px}
+.sbox>b{font-size:12.5px}
+body.sedit #teachers td.slot.sadd:hover{outline:2px dashed #64748b;background:#f8fafc}
+body.sedit #teachers td.slot.sadd:hover .dash::after{content:"＋S";color:#64748b;font-weight:700}
+body.sedit #teachers td.slot.sadd:hover .dash{font-size:0}
+body.sedit #teachers td.slot.sadd:hover .dash::after{font-size:11px}
+body.sedit .piece.sv{cursor:pointer}
+body.sedit .piece.sv:hover{background:#fee2e2;color:#b91c1c;border-color:#f87171}
+tfoot td.scnt{height:22px;font-size:11px;color:#475569;background:#f1f5f9;font-weight:700}
+tfoot th{font-size:11px;color:#475569;text-align:left;padding-left:6px}
+body.dropping::after{content:"JSONファイルをドロップして読み込み";position:fixed;inset:12px;border:3px dashed #2563eb;border-radius:16px;background:rgba(37,99,235,.08);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#1d4ed8;z-index:100;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+ <h1 title="2026年度 時間割 ver4.0（教員102人・27クラス・月〜金6限＋土4限）を取り込んだ入れ替えツールです。教室の割り当ては扱いません。">時間割 入れ替えツール<small>2026年度 時間割 ver4.0</small></h1>
+ <div class="hstat" id="hstat"></div>
+</header>
+<div class="layout">
+ <main>
+  <section class="panel float" id="taskpanel">
+   <div class="fhead" id="fhead" title="ドラッグで移動・ダブルクリックでたたむ">
+    <span class="grip">⠿</span><span class="ftitle">操作パネル</span><span class="fsum" id="fsum"></span>
+    <button class="fbtn" id="fdock" title="画面上部に固定／フローティングに切替">📌</button>
+    <button class="fbtn" id="fmin" title="たたむ／ひらく">▾</button>
+   </div>
+   <div class="fbody">
+   <div class="toolbar">
+    <button class="btn" id="undo" title="Ctrl+Z">↶ 1手戻す</button>
+    <button class="btn" id="reset" title="授業・S・週休日をすべて ver4.0 の初期状態に戻します（1手戻すで取り消せます）">初期状態に戻す</button>
+    <span class="spacer"></span>
+    <button class="btn small" id="jsonOut" title="いまの作業状態（授業の配置・S・週休日）をJSONファイルに保存">JSONで保存</button>
+    <button class="btn small" id="jsonIn" title="保存したJSONファイルを読み込んで作業状態を復元">JSONを読み込む</button>
+    <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+   </div>
+   <div class="toolbar" style="margin-top:6px">
+    <span class="sub" style="margin:0">書き出し</span>
+    <button class="btn small" id="export" title="元の時間割からの変更点をCSVで保存">変更一覧CSV</button>
+    <button class="btn small" id="exportAll" title="いまの教員別時間割をCSVで保存（Excelで開けます）">時間割CSV</button>
+   </div>
+   <div class="toggles">
+    <label class="toggle"><input type="checkbox" id="auto"> まとめて入れ替え（巻き込まれる授業も自動で交換）</label>
+    <label class="toggle"><input type="checkbox" id="pair" checked> 合同・TTはまとめて移動</label>
+    <label class="toggle"><input type="checkbox" id="cand" checked> 移動先の候補を表示</label>
+    <label class="toggle"><input type="checkbox" id="glow" checked> 解消が必要な列を光らせる</label>
+    <label class="toggle" title="オンにすると会議を動かせなくなります（交換案の探索でも会議を動かしません）"><input type="checkbox" id="lockMeet"> 会議を固定</label>
+    <label class="toggle"><input type="checkbox" id="lockGrade" checked> 学年一斉の総合・道徳を固定</label>
+   </div>
+   <div class="sbox"><b>S（待機）</b>
+    <label class="toggle"><input type="checkbox" id="sShow" checked> Sを表示</label>
+    <label class="toggle" title="空きコマをクリックするとSを追加、Sをクリックすると削除します"><input type="checkbox" id="sEdit"> S編集（クリックで追加・削除）</label>
+    <button class="btn small" id="sClear" title="すべての先生のSを消します（1手戻すで戻せます）">Sをすべて消す</button>
+    <button class="btn small" id="sRestore" title="Sを元データの配置に戻します">Sを元に戻す</button>
+    <div class="sub" style="margin:4px 0 0">Sは授業の入れ替えでは動きません。「Sを表示」を外して授業を動かし、あとで表示してSを授業のないコマへ移す、という使い方ができます。</div>
+   </div>
+   <div id="message" aria-live="polite"></div>
+   <details id="reqbox"><summary>依頼（振替・出張・会議）から交換案を探す</summary>
+    <div id="builder"></div>
+    <div id="reqcur"></div>
+   </details>
+   <div id="plans"></div>
+   </div>
+  </section>
+
+  <section class="panel float" id="probpanel">
+   <div class="fhead" id="phead" title="ドラッグで移動・ダブルクリックでたたむ">
+    <span class="grip">⠿</span><span class="ftitle">いま起きている問題点</span><span class="psum" id="psum"></span>
+    <button class="fbtn" id="pmin" title="たたむ／ひらく">▾</button>
+   </div>
+   <div class="fbody" id="problist"></div>
+  </section>
+
+  <section class="panel">
+   <h3>教員別時間割（操作する表）</h3>
+   <p class="sub">授業をドラッグ、またはクリックで選んでから移動先をクリック。移動は同じ先生の行の中だけです。授業のあるコマに重ねると一時的に2授業になる（赤枠）ので、押し出された方を別のコマへ動かして解消します。解消が必要なコマの<b>列はオレンジに光り</b>、直前の移動の列には見出しに「元」「先」が付きます。</p>
+   <div class="tblbar">
+    <span>表示する先生</span>
+    <span class="seg" id="tview"><button data-v="rel">関係する先生</button><button data-v="dept">教科で絞る</button><button data-v="all">全員</button></span>
+    <select id="tdept"></select>
+    <input id="tq" type="search" placeholder="名前で探す" size="10">
+    <label class="toggle" title="オンにすると、授業をクリックしたとき、そのクラスを受け持つ先生だけを表示します"><input type="checkbox" id="relmode"> <b>関連授業</b></label>
+    <label class="toggle"><input type="checkbox" id="tnoles"> 授業のない先生も表示</label>
+    <label class="toggle" title="曜日・時限の見出しを固定し、表の中でスクロールします"><input type="checkbox" class="stickyHead"> 曜日・時限を固定</label>
+    <span class="hidden-note" id="tnote"></span>
+   </div>
+   <div class="scroll" id="teachers"></div>
+   <div class="legend">
+    <span><i class="sw g1"></i>1年</span><span><i class="sw g2"></i>2年</span><span><i class="sw g3"></i>3年</span><span><i class="sw g4"></i>4年</span><span><i class="sw g5"></i>5年</span>
+    <span><i class="sw g4" style="background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0) 0 4px,rgba(255,255,255,.6) 4px 7px)"></i>合同・TT・選択（×数字＝先生の人数、まとめて動く）</span>
+    <span><i class="sw" style="background:#e0e7ff"></i>会議</span>
+    <span><i class="sw" style="border:1.5px dashed #94a3b8"></i>S（待機）：授業のないコマへ移動・S編集で追加／削除</span>
+    <span><i class="sw" style="background:#e9edf2"></i>※・＊＝授業不可（固定）</span>
+    <span><i class="sw" style="background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 3px,#e2e8f0 3px,#e2e8f0 6px)"></i>休＝週休日（行見出しのプルダウンで変更可）</span><span><i class="sw" style="border:2px solid #be185d"></i>週休日干渉</span>
+    <span><i class="sw" style="background:#ffe8cc"></i>解消が必要な列</span>
+    <span><i class="sw" style="background:#ea8a3a"></i>直前の移動元の列</span><span><i class="sw" style="background:#2563eb"></i>直前の移動先の列</span>
+    <span><i class="sw" style="background:#e8f8ee;border:2px dashed #16a34a"></i>移すと空きが埋まる</span>
+    <span><i class="sw" style="border:2px dashed #ea8a3a;background:#fff3e6"></i>移動で空いたコマ</span>
+    <span><i class="sw" style="box-shadow:inset 0 0 0 2px #14b8a6"></i>元の時間割から変更</span>
+    <span><i class="sw" style="box-shadow:inset 0 0 0 2px #f59e0b"></i>Sと授業が重なっている（注意）</span>
+    <span><i class="sw" style="border:2px solid #f43f5e;box-shadow:0 0 6px #f43f5e"></i>依頼の条件を満たしていない</span>
+    <span><i class="sw" style="box-shadow:inset 0 0 0 3px #8b5cf6"></i>交換案の箇所</span>
+   </div>
+  </section>
+
+  <section class="panel">
+   <h3>クラス別時間割（自動更新）</h3>
+   <p class="sub">各クラスは全34コマに必ず1つずつ授業が入っている必要があります。授業をクリックすると、教員別の表でその授業が選ばれます。</p>
+   <div class="tblbar">
+    <span>表示する学年</span>
+    <span class="seg" id="gview"><button data-v="rel">関係する学年</button><button data-v="0">全学年</button><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button data-v="4">4年</button><button data-v="5">5年</button></span>
+    <label class="toggle" title="曜日・時限の見出しを固定し、表の中でスクロールします"><input type="checkbox" class="stickyHead"> 曜日・時限を固定</label>
+   </div>
+   <div class="scroll" id="groups"></div>
+  </section>
+
+  <section class="panel">
+   <h3>操作履歴</h3>
+   <ol id="history"></ol>
+  </section>
+
+  <details class="panel rules">
+   <summary>使い方とルール</summary>
+   <ul>
+    <li>はじめの時間割は「2026年度 時間割 ver4.0」をそのまま取り込んだもので、空きも重複もありません（教室の割り当ては扱いません）。</li>
+    <li>授業は担当の先生の行の中でだけ動かせます（先生は変えられません）。曜日をまたぐ移動もできます。</li>
+    <li>先生・クラスとも、同じコマに一時的に2授業まで重ねられます。重なりや空きが残っている列はオレンジに光ります。「いま起きている問題点」パネル（たためます）の項目を押すと、その列・その先生へ移動します。</li>
+    <li>「関連授業」にチェックを入れて授業をクリックすると、そのクラスを受け持つ先生の行だけを表示します。授業を動かしても表示は保たれ、別の授業をクリックすると切り替わります（Esc か「解除」で元の表示に戻ります）。</li>
+    <li>合同・TT・選択授業（同じクラス群に複数の先生が同時に入る授業）は、全員が同じコマにそろっている必要があります。</li>
+    <li>会議は動かせます（参加者全員がまとめて動きます）。固定したいときは「会議を固定」にチェックを入れます。</li>
+    <li>※・＊（授業不可）は固定で、授業を置けません。週休日（元データの＊＊＊）には授業を置けますが「週休日干渉」という問題点になります。週休日は教員別の表の行見出しにあるプルダウンで先生ごとに変更できます（初期値は元データのとおり）。学年一斉の総合・道徳は初期設定では固定です（チェックを外すと動かせます）。</li>
+    <li>S（待機）は授業とは別に管理します。授業の入れ替えではSは動かず、授業と重なったSは「注意」として表示します。Sはドラッグ（またはクリックで選んで移動先をクリック）で、授業のないコマへそのまま移せます。「S編集」をオンにすると、空きコマのクリックでSを追加、Sのクリックで削除できます。「Sを表示」を外すと、Sを隠したまま授業だけを動かせます。</li>
+    <li>「依頼から交換案を探す」で、振替・出張・会議などの条件を設定すると、入れ替え（A⇄B：指定の先生の行で2つのコマの中身を入れ替える）の組み合わせを自動で探します。</li>
+    <li>結果は「変更一覧CSV」「時間割CSV」で保存できます。いまの時間割はこのブラウザに自動保存されます（操作履歴は再読み込みで消えます）。</li>
+    <li>「JSONで保存」で作業状態（授業の配置・S・週休日の変更）をファイルに保存し、「JSONを読み込む」で別のパソコンやブラウザでも続きから作業できます（ファイルをこの画面にドラッグ＆ドロップしても読み込めます）。「初期状態に戻す」は授業・S・週休日をすべて ver4.0 の状態に戻します（「1手戻す」で取り消せます）。</li>
+   </ul>
+  </details>
+ </main>
+</div>
+<script>
+const DATA={"teachers":[{"name":"神谷岳","subj":"管理職","n":0},{"name":"権藤英","subj":"管理職","n":0},{"name":"澤本圭","subj":"管理職","n":0},{"name":"窪田有","subj":"管理職","n":0},{"name":"平川悟","subj":"管理職","n":0},{"name":"大久保晶","subj":"国語","n":13},{"name":"石本ほ","subj":"国語","n":14},{"name":"伊藤由","subj":"国語","n":3},{"name":"植草穂","subj":"国語","n":0},{"name":"小杉桃","subj":"国語","n":16},{"name":"佐藤七","subj":"国語","n":15},{"name":"塩崎裕","subj":"芸術・国語","n":16},{"name":"滝沢諒","subj":"国語","n":2},{"name":"中村祐","subj":"国語","n":14},{"name":"前田朋","subj":"国語","n":16},{"name":"本橋理","subj":"国語","n":12},{"name":"岩見み","subj":"国語","n":16},{"name":"工藤瑠","subj":"国語","n":13},{"name":"重田美","subj":"国語","n":14},{"name":"名越寛","subj":"社会","n":13},{"name":"勝部幸","subj":"社会","n":14},{"name":"河合豊","subj":"社会","n":14},{"name":"住谷真","subj":"社会","n":3},{"name":"谷内航","subj":"社会","n":14},{"name":"中澤栗","subj":"社会","n":14},{"name":"廣重敬","subj":"社会","n":13},{"name":"三井由","subj":"社会","n":9},{"name":"渡邊明","subj":"社会","n":5},{"name":"中山昂","subj":"社会","n":15},{"name":"大井聡","subj":"社会","n":8},{"name":"渡部恵","subj":"社会","n":10},{"name":"中村昌","subj":"数学","n":0},{"name":"木村貴","subj":"数学","n":10},{"name":"久保恵","subj":"数学","n":16},{"name":"斉藤浩","subj":"数学","n":0},{"name":"佐藤吉","subj":"数学","n":8},{"name":"白石賢","subj":"数学","n":9},{"name":"鈴木仁","subj":"数学","n":16},{"name":"中川沙","subj":"数学","n":16},{"name":"中山遥","subj":"数学","n":16},{"name":"田中秀","subj":"数学","n":16},{"name":"菊入勇","subj":"数学","n":14},{"name":"樺山千","subj":"数学","n":16},{"name":"尾形聡","subj":"数学","n":18},{"name":"佐藤綾","subj":"—","n":0},{"name":"山崎碧","subj":"理科","n":14},{"name":"荒井孝","subj":"理科","n":9},{"name":"家本康","subj":"理科","n":8},{"name":"石栗和","subj":"理科","n":2},{"name":"石渡崇","subj":"理科","n":12},{"name":"直井桃","subj":"理科","n":11},{"name":"羽田健","subj":"理科","n":15},{"name":"濱谷妙","subj":"理科","n":16},{"name":"前田直","subj":"理科","n":12},{"name":"水谷友","subj":"理科","n":11},{"name":"湯川琴","subj":"理科","n":10},{"name":"鏡未","subj":"理科","n":16},{"name":"大山の","subj":"保体","n":9},{"name":"荻野睦","subj":"保体","n":13},{"name":"廣田光","subj":"保体","n":12},{"name":"泉美咲","subj":"保体","n":12},{"name":"鈴木悠","subj":"保体","n":13},{"name":"今井美","subj":"保体","n":13},{"name":"代永万","subj":"保体","n":13},{"name":"荒井千","subj":"芸術","n":15},{"name":"町田智","subj":"芸術","n":13},{"name":"渡部真","subj":"芸術","n":14},{"name":"小野瀬淳","subj":"芸術","n":6},{"name":"丸山智","subj":"家庭","n":13},{"name":"鷺谷友","subj":"家庭","n":15},{"name":"山下真","subj":"家庭","n":15},{"name":"飯澤玲","subj":"家庭","n":9},{"name":"関谷浩","subj":"情報","n":10},{"name":"小船","subj":"技術","n":6},{"name":"黒沢紗","subj":"英語","n":14},{"name":"石川宣","subj":"英語","n":16},{"name":"小澤佳","subj":"英語","n":11},{"name":"スチュアート","subj":"英語","n":14},{"name":"立原寿","subj":"英語","n":16},{"name":"中川拓","subj":"英語","n":16},{"name":"松川優","subj":"英語","n":13},{"name":"御法川智","subj":"英語","n":0},{"name":"山田朋","subj":"英語","n":2},{"name":"山根雅","subj":"英語","n":15},{"name":"山本は","subj":"英語","n":13},{"name":"安藤栄","subj":"英語","n":17},{"name":"田辺愛","subj":"英語","n":15},{"name":"野崎大","subj":"英語","n":13},{"name":"安藤秀","subj":"—","n":0},{"name":"大野沙","subj":"英語","n":15},{"name":"何京","subj":"英語","n":9},{"name":"坂本英","subj":"英語","n":10},{"name":"塚越照","subj":"英語","n":12},{"name":"原海","subj":"英語","n":12},{"name":"保科和","subj":"英語","n":9},{"name":"ミン","subj":"英語","n":9},{"name":"守谷あ","subj":"英語","n":8},{"name":"サクリスト","subj":"英語","n":14},{"name":"ジェシー","subj":"英語","n":14},{"name":"アビゲイル","subj":"英語","n":13},{"name":"グレイス","subj":"英語","n":14},{"name":"ケリー","subj":"英語","n":13}],"classes":["1A","1B","1C","1D","1E","1F","2A","2B","2C","2D","2E","2F","3A","3B","3C","3D","3E","4A","4B","4C","4D","4E","5A","5B","5C","5D","5E"],"P":{"M1":{"k":"M","c":[],"t":[0,1,2,3,4,36],"u":"教頭会議","l":"教頭"},"M2":{"k":"M","c":[],"t":[0,1,2,3,4,36],"u":"教頭会議","l":"教頭"},"M3":{"k":"M","c":[],"t":[0,1,2,3,5,19,31,34,36,45,74],"u":"教科主任会議","l":"教主"},"M4":{"k":"M","c":[],"t":[0,1,2,3,4],"u":"建築委員会","l":"建築"},"M5":{"k":"M","c":[],"t":[0,1,2,3,4],"u":"建築委員会","l":"建築"},"M6":{"k":"M","c":[],"t":[0,3,28,34,38,48,50,83],"u":"表現力総合型作問会議","l":"作問"},"M7":{"k":"M","c":[],"t":[0,1,2,3,4,22,36,46,48,50,53,80,82],"u":"学年主任会議","l":"学主"},"M8":{"k":"M","c":[],"t":[1,13,31],"u":"衛生委員会","l":"衛生"},"L1":{"k":"L","c":["4D"],"t":[5],"u":"言語文化","l":"4D","g":4,"su":{"5":"言語文化"}},"L2":{"k":"L","c":["4C"],"t":[5],"u":"言語文化","l":"4C","g":4,"su":{"5":"言語文化"}},"L3":{"k":"L","c":["4A"],"t":[5],"u":"現代の国語","l":"4A","g":4,"su":{"5":"現代の国語"}},"M9":{"k":"M","c":[],"t":[5,6,7,8,9,10,11,12,13,14,15],"u":"国語科会議","l":"国科"},"L4":{"k":"L","c":["4E"],"t":[5],"u":"言語文化","l":"4E","g":4,"su":{"5":"言語文化"}},"L5":{"k":"L","c":["2D"],"t":[5],"u":"国語演習","l":"2D","g":2,"su":{"5":"国語演習"}},"L6":{"k":"L","c":["4C"],"t":[5],"u":"言語文化","l":"4C","g":4,"su":{"5":"言語文化"}},"L8":{"k":"L","c":["2D"],"t":[5],"u":"国語演習","l":"2D","g":2,"su":{"5":"国語演習"}},"L9":{"k":"L","c":["4B"],"t":[5],"u":"現代の国語","l":"4B","g":4,"su":{"5":"現代の国語"}},"L10":{"k":"L","c":["4D"],"t":[5],"u":"言語文化","l":"4D","g":4,"su":{"5":"言語文化"}},"L11":{"k":"L","c":["4B"],"t":[5],"u":"現代の国語","l":"4B","g":4,"su":{"5":"現代の国語"}},"L12":{"k":"L","c":["4A"],"t":[5],"u":"現代の国語","l":"4A","g":4,"su":{"5":"現代の国語"}},"M10":{"k":"M","c":[],"t":[5,6,7,8,9,10,11,12,13,14,15],"u":"国語科会議","l":"国科"},"L13":{"k":"L","c":["4E"],"t":[5],"u":"言語文化","l":"4E","g":4,"su":{"5":"言語文化"}},"L14":{"k":"L","c":["1C"],"t":[6],"u":"国語演習","l":"1C","g":1,"su":{"6":"国語演習"}},"L15":{"k":"L","c":["1F"],"t":[6],"u":"国語演習","l":"1F","g":1,"su":{"6":"国語演習"}},"L16":{"k":"L","c":["3C"],"t":[6],"u":"国語演習","l":"3C","g":3,"su":{"6":"国語演習"}},"L17":{"k":"L","c":["1C"],"t":[6],"u":"国語演習","l":"1C","g":1,"su":{"6":"国語演習"}},"L18":{"k":"L","c":["3E"],"t":[6],"u":"国語演習","l":"3E","g":3,"su":{"6":"国語演習"}},"L19":{"k":"L","c":["3E"],"t":[6],"u":"国語演習","l":"3E","g":3,"su":{"6":"国語演習"}},"L20":{"k":"L","c":["3C"],"t":[6],"u":"国語演習","l":"3C","g":3,"su":{"6":"国語演習"}},"L21":{"k":"L","c":["1F"],"t":[6],"u":"国語演習","l":"1F","g":1,"su":{"6":"国語演習"}},"L22":{"k":"L","c":["1D"],"t":[6],"u":"国語演習","l":"1D","g":1,"su":{"6":"国語演習"}},"L23":{"k":"L","c":["3E"],"t":[6],"u":"国語演習","l":"3E","g":3,"su":{"6":"国語演習"}},"L24":{"k":"L","c":["1D"],"t":[6],"u":"国語演習","l":"1D","g":1,"su":{"6":"国語演習"}},"L25":{"k":"L","c":["3C"],"t":[6],"u":"国語演習","l":"3C","g":3,"su":{"6":"国語演習"}},"L26":{"k":"L","c":["5C","5D","5E"],"t":[7,9,15,16],"u":"文系古典探究","l":"5CDE","g":5,"su":{"7":"文系古典探究","9":"文系古典探究","15":"文系古典探究","16":"文系古典探究"}},"L27":{"k":"L","c":["5C","5D","5E"],"t":[7,9,15,16],"u":"文系古典探究","l":"5CDE","g":5,"su":{"7":"文系古典探究","9":"文系古典探究","15":"文系古典探究","16":"文系古典探究"}},"L28":{"k":"L","c":["5C","5D","5E"],"t":[7,9,15,16],"u":"文系古典探究","l":"5CDE","g":5,"su":{"7":"文系古典探究","9":"文系古典探究","15":"文系古典探究","16":"文系古典探究"}},"L29":{"k":"L","c":["3B"],"t":[9],"u":"国語演習","l":"3B","g":3,"su":{"9":"国語演習"}},"L30":{"k":"L","c":["1B"],"t":[9],"u":"国語","l":"1B","g":1,"su":{"9":"国語"}},"L31":{"k":"L","c":["5A"],"t":[9],"u":"理系古典","l":"5A","g":5,"su":{"9":"理系古典"}},"L32":{"k":"L","c":["5B"],"t":[9],"u":"理系古典","l":"5B","g":5,"su":{"9":"理系古典"}},"L33":{"k":"L","c":["5A"],"t":[9],"u":"理系古典","l":"5A","g":5,"su":{"9":"理系古典"}},"L34":{"k":"L","c":["5A"],"t":[9],"u":"理系古典","l":"5A","g":5,"su":{"9":"理系古典"}},"L35":{"k":"L","c":["5B"],"t":[9],"u":"理系古典","l":"5B","g":5,"su":{"9":"理系古典"}},"L36":{"k":"L","c":["3B"],"t":[9],"u":"国語演習","l":"3B","g":3,"su":{"9":"国語演習"}},"L37":{"k":"L","c":["5B"],"t":[9],"u":"理系古典","l":"5B","g":5,"su":{"9":"理系古典"}},"L38":{"k":"L","c":["1B"],"t":[9],"u":"国語","l":"1B","g":1,"su":{"9":"国語"}},"L39":{"k":"L","c":["3B"],"t":[9],"u":"国語演習","l":"3B","g":3,"su":{"9":"国語演習"}},"L40":{"k":"L","c":["1B"],"t":[9],"u":"国語","l":"1B","g":1,"su":{"9":"国語"}},"L41":{"k":"L","c":["2D"],"t":[10],"u":"国語","l":"2D","g":2,"su":{"10":"国語"}},"L42":{"k":"L","c":["2C"],"t":[10],"u":"国語","l":"2C","g":2,"su":{"10":"国語"}},"L43":{"k":"L","c":["2D"],"t":[10,46],"u":"道徳","l":"2D","g":2,"su":{"10":"道徳","46":"道徳"}},"L44":{"k":"L","c":["2E"],"t":[10],"u":"国語","l":"2E","g":2,"su":{"10":"国語"}},"L45":{"k":"L","c":["2E"],"t":[10],"u":"国語","l":"2E","g":2,"su":{"10":"国語"}},"L46":{"k":"L","c":["2C"],"t":[10],"u":"国語","l":"2C","g":2,"su":{"10":"国語"}},"L47":{"k":"L","c":["2B"],"t":[10],"u":"国語演習","l":"2B","g":2,"su":{"10":"国語演習"}},"L48":{"k":"L","c":["2D"],"t":[10],"u":"国語","l":"2D","g":2,"su":{"10":"国語"}},"L50":{"k":"L","c":["2A"],"t":[10],"u":"国語演習","l":"2A","g":2,"su":{"10":"国語演習"}},"L51":{"k":"L","c":["2C"],"t":[10],"u":"国語","l":"2C","g":2,"su":{"10":"国語"}},"L52":{"k":"L","c":["2B"],"t":[10],"u":"国語演習","l":"2B","g":2,"su":{"10":"国語演習"}},"L53":{"k":"L","c":["2D"],"t":[10],"u":"国語","l":"2D","g":2,"su":{"10":"国語"}},"L54":{"k":"L","c":["2A"],"t":[10],"u":"国語演習","l":"2A","g":2,"su":{"10":"国語演習"}},"L55":{"k":"L","c":["2E"],"t":[10],"u":"国語","l":"2E","g":2,"su":{"10":"国語"}},"L56":{"k":"L","c":["3A"],"t":[11],"u":"美術","l":"3A","g":3,"su":{"11":"美術"}},"L57":{"k":"L","c":["3E"],"t":[11],"u":"美術","l":"3E","g":3,"su":{"11":"美術"}},"L58":{"k":"L","c":["3C"],"t":[11],"u":"国語","l":"3C","g":3,"su":{"11":"国語"}},"L59":{"k":"L","c":["3C"],"t":[11],"u":"国語","l":"3C","g":3,"su":{"11":"国語"}},"L60":{"k":"L","c":["3A"],"t":[11],"u":"国語","l":"3A","g":3,"su":{"11":"国語"}},"L61":{"k":"L","c":["5C"],"t":[11,65,67],"u":"美術Ⅰ／音楽Ⅰ／書道Ⅰ","l":"5C","g":5,"su":{"11":"美術Ⅰ","65":"音楽Ⅰ","67":"書道Ⅰ"}},"L62":{"k":"L","c":["5D","5E"],"t":[11,65,67],"u":"美術Ⅰ／音楽Ⅰ／書道Ⅰ","l":"5DE","g":5,"su":{"11":"美術Ⅰ","65":"音楽Ⅰ","67":"書道Ⅰ"}},"L63":{"k":"L","c":["5A","5B"],"t":[11,65,67],"u":"美術Ⅰ／音楽Ⅰ／書道Ⅰ","l":"5AB","g":5,"su":{"11":"美術Ⅰ","65":"音楽Ⅰ","67":"書道Ⅰ"}},"L66":{"k":"L","c":["3A"],"t":[11],"u":"国語","l":"3A","g":3,"su":{"11":"国語"}},"L67":{"k":"L","c":["3C"],"t":[11],"u":"国語","l":"3C","g":3,"su":{"11":"国語"}},"M11":{"k":"M","c":[],"t":[11,64,65,66],"u":"芸術科会議","l":"芸科"},"L68":{"k":"L","c":["3C"],"t":[11],"u":"美術","l":"3C","g":3,"su":{"11":"美術"}},"L69":{"k":"L","c":["3D"],"t":[11],"u":"美術","l":"3D","g":3,"su":{"11":"美術"}},"L70":{"k":"L","c":["3B"],"t":[11],"u":"美術","l":"3B","g":3,"su":{"11":"美術"}},"L71":{"k":"L","c":["3A"],"t":[11],"u":"国語","l":"3A","g":3,"su":{"11":"国語"}},"L72":{"k":"L","c":["2C"],"t":[12],"u":"国語演習","l":"2C","g":2,"su":{"12":"国語演習"}},"L73":{"k":"L","c":["2C"],"t":[12],"u":"国語演習","l":"2C","g":2,"su":{"12":"国語演習"}},"L74":{"k":"L","c":["4B"],"t":[13],"u":"言語文化","l":"4B","g":4,"su":{"13":"言語文化"}},"L75":{"k":"L","c":["4D"],"t":[13],"u":"現代の国語","l":"4D","g":4,"su":{"13":"現代の国語"}},"L76":{"k":"L","c":["2B"],"t":[13],"u":"国語","l":"2B","g":2,"su":{"13":"国語"}},"L77":{"k":"L","c":["4B"],"t":[13],"u":"言語文化","l":"4B","g":4,"su":{"13":"言語文化"}},"L78":{"k":"L","c":["4A"],"t":[13],"u":"言語文化","l":"4A","g":4,"su":{"13":"言語文化"}},"L79":{"k":"L","c":["4A"],"t":[13],"u":"言語文化","l":"4A","g":4,"su":{"13":"言語文化"}},"L80":{"k":"L","c":["4E"],"t":[13],"u":"現代の国語","l":"4E","g":4,"su":{"13":"現代の国語"}},"L81":{"k":"L","c":["4D"],"t":[13],"u":"現代の国語","l":"4D","g":4,"su":{"13":"現代の国語"}},"L82":{"k":"L","c":["4C"],"t":[13],"u":"現代の国語","l":"4C","g":4,"su":{"13":"現代の国語"}},"L83":{"k":"L","c":["2B"],"t":[13],"u":"国語","l":"2B","g":2,"su":{"13":"国語"}},"L84":{"k":"L","c":["2B"],"t":[13],"u":"国語","l":"2B","g":2,"su":{"13":"国語"}},"L85":{"k":"L","c":["4E"],"t":[13],"u":"現代の国語","l":"4E","g":4,"su":{"13":"現代の国語"}},"L86":{"k":"L","c":["4C"],"t":[13],"u":"現代の国語","l":"4C","g":4,"su":{"13":"現代の国語"}},"L87":{"k":"L","c":["1C"],"t":[14],"u":"国語","l":"1C","g":1,"su":{"14":"国語"}},"L88":{"k":"L","c":["1A"],"t":[14],"u":"国語","l":"1A","g":1,"su":{"14":"国語"}},"L89":{"k":"L","c":["2F"],"t":[14],"u":"国語","l":"2F","g":2,"su":{"14":"国語"}},"L90":{"k":"L","c":["1E"],"t":[14],"u":"国語演習","l":"1E","g":1,"su":{"14":"国語演習"}},"L91":{"k":"L","c":["1C"],"t":[14],"u":"国語","l":"1C","g":1,"su":{"14":"国語"}},"L92":{"k":"L","c":["1A"],"t":[14],"u":"国語","l":"1A","g":1,"su":{"14":"国語"}},"L93":{"k":"L","c":["2A"],"t":[14],"u":"国語","l":"2A","g":2,"su":{"14":"国語"}},"L94":{"k":"L","c":["2A"],"t":[14],"u":"国語","l":"2A","g":2,"su":{"14":"国語"}},"L96":{"k":"L","c":["2A"],"t":[14],"u":"国語","l":"2A","g":2,"su":{"14":"国語"}},"L97":{"k":"L","c":["1C"],"t":[14],"u":"国語","l":"1C","g":1,"su":{"14":"国語"}},"L98":{"k":"L","c":["1C"],"t":[14,80],"u":"道徳","l":"1C","g":1,"su":{"14":"道徳","80":"道徳"}},"L99":{"k":"L","c":["2F"],"t":[14],"u":"国語","l":"2F","g":2,"su":{"14":"国語"}},"L100":{"k":"L","c":["1A"],"t":[14],"u":"国語","l":"1A","g":1,"su":{"14":"国語"}},"L101":{"k":"L","c":["1E"],"t":[14],"u":"国語演習","l":"1E","g":1,"su":{"14":"国語演習"}},"L102":{"k":"L","c":["2F"],"t":[14],"u":"国語","l":"2F","g":2,"su":{"14":"国語"}},"L103":{"k":"L","c":["5E"],"t":[15],"u":"文学国語(文系)","l":"5E","g":5,"su":{"15":"文学国語(文系)"}},"L104":{"k":"L","c":["5A"],"t":[15],"u":"論理国語(理系)","l":"5A","g":5,"su":{"15":"論理国語(理系)"}},"L105":{"k":"L","c":["5E"],"t":[15],"u":"文学国語(文系)","l":"5E","g":5,"su":{"15":"文学国語(文系)"}},"L106":{"k":"L","c":["5B"],"t":[15],"u":"論理国語(理系)","l":"5B","g":5,"su":{"15":"論理国語(理系)"}},"L108":{"k":"L","c":["5A"],"t":[15],"u":"論理国語(理系)","l":"5A","g":5,"su":{"15":"論理国語(理系)"}},"L109":{"k":"L","c":["5B"],"t":[15],"u":"論理国語(理系)","l":"5B","g":5,"su":{"15":"論理国語(理系)"}},"L110":{"k":"L","c":["5E"],"t":[15],"u":"文学国語(文系)","l":"5E","g":5,"su":{"15":"文学国語(文系)"}},"L111":{"k":"L","c":["5E"],"t":[15],"u":"文学国語(文系)","l":"5E","g":5,"su":{"15":"文学国語(文系)"}},"L112":{"k":"L","c":["3D"],"t":[16],"u":"国語","l":"3D","g":3,"su":{"16":"国語"}},"L113":{"k":"L","c":["1A"],"t":[16],"u":"国語演習","l":"1A","g":1,"su":{"16":"国語演習"}},"L114":{"k":"L","c":["3B"],"t":[16],"u":"国語","l":"3B","g":3,"su":{"16":"国語"}},"L115":{"k":"L","c":["3E"],"t":[16],"u":"国語","l":"3E","g":3,"su":{"16":"国語"}},"L116":{"k":"L","c":["1B"],"t":[16],"u":"国語演習","l":"1B","g":1,"su":{"16":"国語演習"}},"L117":{"k":"L","c":["3B"],"t":[16],"u":"国語","l":"3B","g":3,"su":{"16":"国語"}},"L118":{"k":"L","c":["3E"],"t":[16],"u":"国語","l":"3E","g":3,"su":{"16":"国語"}},"L119":{"k":"L","c":["3D"],"t":[16],"u":"国語","l":"3D","g":3,"su":{"16":"国語"}},"L120":{"k":"L","c":["3E"],"t":[16],"u":"国語","l":"3E","g":3,"su":{"16":"国語"}},"L121":{"k":"L","c":["3D"],"t":[16],"u":"国語","l":"3D","g":3,"su":{"16":"国語"}},"L122":{"k":"L","c":["1A"],"t":[16],"u":"国語演習","l":"1A","g":1,"su":{"16":"国語演習"}},"L123":{"k":"L","c":["1B"],"t":[16],"u":"国語演習","l":"1B","g":1,"su":{"16":"国語演習"}},"L124":{"k":"L","c":["3B"],"t":[16],"u":"国語","l":"3B","g":3,"su":{"16":"国語"}},"L125":{"k":"L","c":["1D"],"t":[17],"u":"国語","l":"1D","g":1,"su":{"17":"国語"}},"L126":{"k":"L","c":["1E"],"t":[17],"u":"国語","l":"1E","g":1,"su":{"17":"国語"}},"L127":{"k":"L","c":["1F"],"t":[17],"u":"国語","l":"1F","g":1,"su":{"17":"国語"}},"L128":{"k":"L","c":["1D"],"t":[17],"u":"国語","l":"1D","g":1,"su":{"17":"国語"}},"L129":{"k":"L","c":["2F"],"t":[17],"u":"国語演習","l":"2F","g":2,"su":{"17":"国語演習"}},"L130":{"k":"L","c":["1F"],"t":[17],"u":"国語","l":"1F","g":1,"su":{"17":"国語"}},"L131":{"k":"L","c":["1E"],"t":[17],"u":"国語","l":"1E","g":1,"su":{"17":"国語"}},"L132":{"k":"L","c":["2E"],"t":[17],"u":"国語演習","l":"2E","g":2,"su":{"17":"国語演習"}},"L133":{"k":"L","c":["2F"],"t":[17],"u":"国語演習","l":"2F","g":2,"su":{"17":"国語演習"}},"L134":{"k":"L","c":["2E"],"t":[17],"u":"国語演習","l":"2E","g":2,"su":{"17":"国語演習"}},"L135":{"k":"L","c":["1E"],"t":[17],"u":"国語","l":"1E","g":1,"su":{"17":"国語"}},"L136":{"k":"L","c":["1D"],"t":[17],"u":"国語","l":"1D","g":1,"su":{"17":"国語"}},"L137":{"k":"L","c":["1F"],"t":[17],"u":"国語","l":"1F","g":1,"su":{"17":"国語"}},"L138":{"k":"L","c":["5D"],"t":[18],"u":"文学国語(文系)","l":"5D","g":5,"su":{"18":"文学国語(文系)"}},"L139":{"k":"L","c":["3D"],"t":[18],"u":"国語演習","l":"3D","g":3,"su":{"18":"国語演習"}},"L140":{"k":"L","c":["5C"],"t":[18],"u":"文学国語(文系)","l":"5C","g":5,"su":{"18":"文学国語(文系)"}},"L141":{"k":"L","c":["3A"],"t":[18],"u":"国語演習","l":"3A","g":3,"su":{"18":"国語演習"}},"L142":{"k":"L","c":["3A"],"t":[18],"u":"国語演習","l":"3A","g":3,"su":{"18":"国語演習"}},"L143":{"k":"L","c":["5D"],"t":[18],"u":"文学国語(文系)","l":"5D","g":5,"su":{"18":"文学国語(文系)"}},"L144":{"k":"L","c":["5C"],"t":[18],"u":"文学国語(文系)","l":"5C","g":5,"su":{"18":"文学国語(文系)"}},"L145":{"k":"L","c":["3D"],"t":[18],"u":"国語演習","l":"3D","g":3,"su":{"18":"国語演習"}},"L146":{"k":"L","c":["5D"],"t":[18],"u":"文学国語(文系)","l":"5D","g":5,"su":{"18":"文学国語(文系)"}},"L147":{"k":"L","c":["5C"],"t":[18],"u":"文学国語(文系)","l":"5C","g":5,"su":{"18":"文学国語(文系)"}},"L148":{"k":"L","c":["5C"],"t":[18],"u":"文学国語(文系)","l":"5C","g":5,"su":{"18":"文学国語(文系)"}},"L149":{"k":"L","c":["5D"],"t":[18],"u":"文学国語(文系)","l":"5D","g":5,"su":{"18":"文学国語(文系)"}},"L150":{"k":"L","c":["3A"],"t":[18],"u":"国語演習","l":"3A","g":3,"su":{"18":"国語演習"}},"L151":{"k":"L","c":["3D"],"t":[18],"u":"国語演習","l":"3D","g":3,"su":{"18":"国語演習"}},"L152":{"k":"L","c":["5D"],"t":[19],"u":"日本史探究","l":"5D","g":5,"su":{"19":"日本史探究"}},"L153":{"k":"L","c":["3A"],"t":[19],"u":"社会","l":"3A","g":3,"su":{"19":"社会"}},"L154":{"k":"L","c":["3D"],"t":[19],"u":"社会","l":"3D","g":3,"su":{"19":"社会"}},"M12":{"k":"M","c":[],"t":[19,20,21,22,23,24,25,26,27,28],"u":"社会科会議","l":"社科"},"L156":{"k":"L","c":["3A"],"t":[19],"u":"社会","l":"3A","g":3,"su":{"19":"社会"}},"L157":{"k":"L","c":["5D"],"t":[19],"u":"日本史探究","l":"5D","g":5,"su":{"19":"日本史探究"}},"L158":{"k":"L","c":["3D"],"t":[19],"u":"社会","l":"3D","g":3,"su":{"19":"社会"}},"L159":{"k":"L","c":["3A"],"t":[19],"u":"社会","l":"3A","g":3,"su":{"19":"社会"}},"L160":{"k":"L","c":["5D"],"t":[19],"u":"日本史探究","l":"5D","g":5,"su":{"19":"日本史探究"}},"M13":{"k":"M","c":[],"t":[19,20,21,22,23,24,25,26,27,28],"u":"社会科会議","l":"社科"},"L161":{"k":"L","c":["3D"],"t":[19],"u":"社会","l":"3D","g":3,"su":{"19":"社会"}},"L162":{"k":"L","c":["3D"],"t":[19],"u":"社会","l":"3D","g":3,"su":{"19":"社会"}},"L163":{"k":"L","c":["3A"],"t":[19],"u":"社会","l":"3A","g":3,"su":{"19":"社会"}},"L164":{"k":"L","c":["5D"],"t":[19],"u":"日本史探究","l":"5D","g":5,"su":{"19":"日本史探究"}},"L165":{"k":"L","c":["4C"],"t":[20],"u":"歴史総合","l":"4C","g":4,"su":{"20":"歴史総合"}},"L166":{"k":"L","c":["4B"],"t":[20],"u":"歴史総合","l":"4B","g":4,"su":{"20":"歴史総合"}},"L167":{"k":"L","c":["5C"],"t":[20,25],"u":"世界史探究／日本史探究","l":"5C","g":5,"su":{"20":"世界史探究","25":"日本史探究"}},"L168":{"k":"L","c":["3E"],"t":[20],"u":"社会","l":"3E","g":3,"su":{"20":"社会"}},"L169":{"k":"L","c":["3E"],"t":[20],"u":"社会","l":"3E","g":3,"su":{"20":"社会"}},"L170":{"k":"L","c":["5C"],"t":[20,25],"u":"世界史探究／日本史探究","l":"5C","g":5,"su":{"20":"世界史探究","25":"日本史探究"}},"L171":{"k":"L","c":["4B"],"t":[20],"u":"歴史総合","l":"4B","g":4,"su":{"20":"歴史総合"}},"L172":{"k":"L","c":["4C"],"t":[20],"u":"歴史総合","l":"4C","g":4,"su":{"20":"歴史総合"}},"L173":{"k":"L","c":["3E"],"t":[20],"u":"社会","l":"3E","g":3,"su":{"20":"社会"}},"L174":{"k":"L","c":["5C"],"t":[20,25],"u":"世界史探究／日本史探究","l":"5C","g":5,"su":{"20":"世界史探究","25":"日本史探究"}},"L175":{"k":"L","c":["3E"],"t":[20],"u":"社会","l":"3E","g":3,"su":{"20":"社会"}},"L176":{"k":"L","c":["5C"],"t":[20,25],"u":"世界史探究／日本史探究","l":"5C","g":5,"su":{"20":"世界史探究","25":"日本史探究"}},"L177":{"k":"L","c":["4D"],"t":[21],"u":"地理総合","l":"4D","g":4,"su":{"21":"地理総合"}},"L178":{"k":"L","c":["3B"],"t":[21],"u":"社会","l":"3B","g":3,"su":{"21":"社会"}},"L179":{"k":"L","c":["4A"],"t":[21],"u":"地理総合","l":"4A","g":4,"su":{"21":"地理総合"}},"L180":{"k":"L","c":["3B"],"t":[21],"u":"社会","l":"3B","g":3,"su":{"21":"社会"}},"L181":{"k":"L","c":["4E"],"t":[21],"u":"地理総合","l":"4E","g":4,"su":{"21":"地理総合"}},"L182":{"k":"L","c":["4D"],"t":[21],"u":"地理総合","l":"4D","g":4,"su":{"21":"地理総合"}},"L183":{"k":"L","c":["4A"],"t":[21],"u":"地理総合","l":"4A","g":4,"su":{"21":"地理総合"}},"L184":{"k":"L","c":["4C"],"t":[21],"u":"地理総合","l":"4C","g":4,"su":{"21":"地理総合"}},"L185":{"k":"L","c":["3B"],"t":[21],"u":"社会","l":"3B","g":3,"su":{"21":"社会"}},"L186":{"k":"L","c":["4B"],"t":[21],"u":"地理総合","l":"4B","g":4,"su":{"21":"地理総合"}},"L187":{"k":"L","c":["4E"],"t":[21],"u":"地理総合","l":"4E","g":4,"su":{"21":"地理総合"}},"L188":{"k":"L","c":["3B"],"t":[21],"u":"社会","l":"3B","g":3,"su":{"21":"社会"}},"L189":{"k":"L","c":["4B"],"t":[21],"u":"地理総合","l":"4B","g":4,"su":{"21":"地理総合"}},"L190":{"k":"L","c":["4C"],"t":[21],"u":"地理総合","l":"4C","g":4,"su":{"21":"地理総合"}},"L191":{"k":"L","c":["4A"],"t":[22],"u":"歴史総合","l":"4A","g":4,"su":{"22":"歴史総合"}},"L192":{"k":"L","c":["4A"],"t":[22],"u":"歴史総合","l":"4A","g":4,"su":{"22":"歴史総合"}},"L193":{"k":"L","c":["5C"],"t":[23],"u":"倫理","l":"5C","g":5,"su":{"23":"倫理"}},"L194":{"k":"L","c":["2B"],"t":[23],"u":"社会","l":"2B","g":2,"su":{"23":"社会"}},"L195":{"k":"L","c":["2F"],"t":[23],"u":"社会","l":"2F","g":2,"su":{"23":"社会"}},"L196":{"k":"L","c":["2B"],"t":[23,46],"u":"道徳","l":"2B","g":2,"su":{"23":"道徳","46":"道徳"}},"L197":{"k":"L","c":["2B"],"t":[23],"u":"社会","l":"2B","g":2,"su":{"23":"社会"}},"L198":{"k":"L","c":["2F"],"t":[23],"u":"社会","l":"2F","g":2,"su":{"23":"社会"}},"L199":{"k":"L","c":["2B"],"t":[23],"u":"社会","l":"2B","g":2,"su":{"23":"社会"}},"L201":{"k":"L","c":["2B"],"t":[23],"u":"社会","l":"2B","g":2,"su":{"23":"社会"}},"L202":{"k":"L","c":["2F"],"t":[23],"u":"社会","l":"2F","g":2,"su":{"23":"社会"}},"L203":{"k":"L","c":["5C"],"t":[23],"u":"倫理","l":"5C","g":5,"su":{"23":"倫理"}},"L204":{"k":"L","c":["4D"],"t":[23],"u":"公共","l":"4D","g":4,"su":{"23":"公共"}},"L205":{"k":"L","c":["2F"],"t":[23],"u":"社会","l":"2F","g":2,"su":{"23":"社会"}},"L206":{"k":"L","c":["4D"],"t":[23],"u":"公共","l":"4D","g":4,"su":{"23":"公共"}},"L207":{"k":"L","c":["1D"],"t":[24],"u":"社会","l":"1D","g":1,"su":{"24":"社会"}},"L208":{"k":"L","c":["1C"],"t":[24],"u":"社会","l":"1C","g":1,"su":{"24":"社会"}},"L209":{"k":"L","c":["1B"],"t":[24],"u":"社会","l":"1B","g":1,"su":{"24":"社会"}},"L210":{"k":"L","c":["1D"],"t":[24],"u":"社会","l":"1D","g":1,"su":{"24":"社会"}},"L211":{"k":"L","c":["1C"],"t":[24],"u":"社会","l":"1C","g":1,"su":{"24":"社会"}},"L213":{"k":"L","c":["1B"],"t":[24],"u":"社会","l":"1B","g":1,"su":{"24":"社会"}},"L214":{"k":"L","c":["1A"],"t":[24],"u":"社会","l":"1A","g":1,"su":{"24":"社会"}},"L215":{"k":"L","c":["1D"],"t":[24],"u":"社会","l":"1D","g":1,"su":{"24":"社会"}},"L216":{"k":"L","c":["1B"],"t":[24],"u":"社会","l":"1B","g":1,"su":{"24":"社会"}},"L217":{"k":"L","c":["1A"],"t":[24],"u":"社会","l":"1A","g":1,"su":{"24":"社会"}},"L218":{"k":"L","c":["1B"],"t":[24,80],"u":"道徳","l":"1B","g":1,"su":{"24":"道徳","80":"道徳"}},"L219":{"k":"L","c":["1A"],"t":[24],"u":"社会","l":"1A","g":1,"su":{"24":"社会"}},"L220":{"k":"L","c":["1C"],"t":[24],"u":"社会","l":"1C","g":1,"su":{"24":"社会"}},"L221":{"k":"L","c":["1E"],"t":[25],"u":"社会","l":"1E","g":1,"su":{"25":"社会"}},"L222":{"k":"L","c":["1E"],"t":[25],"u":"社会","l":"1E","g":1,"su":{"25":"社会"}},"L223":{"k":"L","c":["2C"],"t":[25],"u":"社会","l":"2C","g":2,"su":{"25":"社会"}},"L225":{"k":"L","c":["2C"],"t":[25],"u":"社会","l":"2C","g":2,"su":{"25":"社会"}},"L226":{"k":"L","c":["1E"],"t":[25,80],"u":"道徳","l":"1E","g":1,"su":{"25":"道徳","80":"道徳"}},"L227":{"k":"L","c":["1E"],"t":[25],"u":"社会","l":"1E","g":1,"su":{"25":"社会"}},"L228":{"k":"L","c":["2C"],"t":[25],"u":"社会","l":"2C","g":2,"su":{"25":"社会"}},"L229":{"k":"L","c":["2C"],"t":[25],"u":"社会","l":"2C","g":2,"su":{"25":"社会"}},"L230":{"k":"L","c":["4D"],"t":[26],"u":"歴史総合","l":"4D","g":4,"su":{"26":"歴史総合"}},"L231":{"k":"L","c":["4E"],"t":[26],"u":"歴史総合","l":"4E","g":4,"su":{"26":"歴史総合"}},"L232":{"k":"L","c":["2D"],"t":[26],"u":"社会","l":"2D","g":2,"su":{"26":"社会"}},"L233":{"k":"L","c":["2D"],"t":[26],"u":"社会","l":"2D","g":2,"su":{"26":"社会"}},"L234":{"k":"L","c":["4E"],"t":[26],"u":"歴史総合","l":"4E","g":4,"su":{"26":"歴史総合"}},"L236":{"k":"L","c":["4D"],"t":[26],"u":"歴史総合","l":"4D","g":4,"su":{"26":"歴史総合"}},"L237":{"k":"L","c":["2D"],"t":[26],"u":"社会","l":"2D","g":2,"su":{"26":"社会"}},"L238":{"k":"L","c":["2D"],"t":[26],"u":"社会","l":"2D","g":2,"su":{"26":"社会"}},"L239":{"k":"L","c":["5E"],"t":[27],"u":"世界史探究","l":"5E","g":5,"su":{"27":"世界史探究"}},"L240":{"k":"L","c":["5E"],"t":[27],"u":"世界史探究","l":"5E","g":5,"su":{"27":"世界史探究"}},"L241":{"k":"L","c":["5E"],"t":[27],"u":"世界史探究","l":"5E","g":5,"su":{"27":"世界史探究"}},"L242":{"k":"L","c":["5E"],"t":[27],"u":"世界史探究","l":"5E","g":5,"su":{"27":"世界史探究"}},"L243":{"k":"L","c":["4C"],"t":[28],"u":"公共","l":"4C","g":4,"su":{"28":"公共"}},"L244":{"k":"L","c":["4A"],"t":[28],"u":"公共","l":"4A","g":4,"su":{"28":"公共"}},"L245":{"k":"L","c":["4B"],"t":[28],"u":"公共","l":"4B","g":4,"su":{"28":"公共"}},"L246":{"k":"L","c":["5D"],"t":[28],"u":"倫理","l":"5D","g":5,"su":{"28":"倫理"}},"L247":{"k":"L","c":["4B"],"t":[28],"u":"公共","l":"4B","g":4,"su":{"28":"公共"}},"L248":{"k":"L","c":["1F"],"t":[28],"u":"社会","l":"1F","g":1,"su":{"28":"社会"}},"L250":{"k":"L","c":["1F"],"t":[28],"u":"社会","l":"1F","g":1,"su":{"28":"社会"}},"L251":{"k":"L","c":["1F"],"t":[28,80],"u":"道徳","l":"1F","g":1,"su":{"28":"道徳","80":"道徳"}},"L252":{"k":"L","c":["5D"],"t":[28],"u":"倫理","l":"5D","g":5,"su":{"28":"倫理"}},"L253":{"k":"L","c":["1F"],"t":[28],"u":"社会","l":"1F","g":1,"su":{"28":"社会"}},"L254":{"k":"L","c":["4E"],"t":[28],"u":"公共","l":"4E","g":4,"su":{"28":"公共"}},"L255":{"k":"L","c":["4A"],"t":[28],"u":"公共","l":"4A","g":4,"su":{"28":"公共"}},"L256":{"k":"L","c":["4C"],"t":[28],"u":"公共","l":"4C","g":4,"su":{"28":"公共"}},"L257":{"k":"L","c":["4E"],"t":[28],"u":"公共","l":"4E","g":4,"su":{"28":"公共"}},"L258":{"k":"L","c":["2A"],"t":[29],"u":"社会","l":"2A","g":2,"su":{"29":"社会"}},"L259":{"k":"L","c":["2E"],"t":[29],"u":"社会","l":"2E","g":2,"su":{"29":"社会"}},"L260":{"k":"L","c":["2A"],"t":[29],"u":"社会","l":"2A","g":2,"su":{"29":"社会"}},"L261":{"k":"L","c":["2E"],"t":[29],"u":"社会","l":"2E","g":2,"su":{"29":"社会"}},"L262":{"k":"L","c":["2E"],"t":[29],"u":"社会","l":"2E","g":2,"su":{"29":"社会"}},"L263":{"k":"L","c":["2A"],"t":[29],"u":"社会","l":"2A","g":2,"su":{"29":"社会"}},"L264":{"k":"L","c":["2E"],"t":[29],"u":"社会","l":"2E","g":2,"su":{"29":"社会"}},"L265":{"k":"L","c":["2A"],"t":[29],"u":"社会","l":"2A","g":2,"su":{"29":"社会"}},"L266":{"k":"L","c":["5B"],"t":[30],"u":"倫理","l":"5B","g":5,"su":{"30":"倫理"}},"L267":{"k":"L","c":["3C"],"t":[30],"u":"社会","l":"3C","g":3,"su":{"30":"社会"}},"L268":{"k":"L","c":["5E"],"t":[30],"u":"倫理","l":"5E","g":5,"su":{"30":"倫理"}},"L269":{"k":"L","c":["5B"],"t":[30],"u":"倫理","l":"5B","g":5,"su":{"30":"倫理"}},"L270":{"k":"L","c":["3C"],"t":[30],"u":"社会","l":"3C","g":3,"su":{"30":"社会"}},"L271":{"k":"L","c":["5A"],"t":[30],"u":"倫理","l":"5A","g":5,"su":{"30":"倫理"}},"L272":{"k":"L","c":["3C"],"t":[30],"u":"社会","l":"3C","g":3,"su":{"30":"社会"}},"L273":{"k":"L","c":["5A"],"t":[30],"u":"倫理","l":"5A","g":5,"su":{"30":"倫理"}},"L274":{"k":"L","c":["5E"],"t":[30],"u":"倫理","l":"5E","g":5,"su":{"30":"倫理"}},"L275":{"k":"L","c":["3C"],"t":[30],"u":"社会","l":"3C","g":3,"su":{"30":"社会"}},"M14":{"k":"M","c":[],"t":[31,32,33,34,35,36,37,38,39,40,41],"u":"数学科会議","l":"数科"},"M15":{"k":"M","c":[],"t":[31,32,33,34,35,36,37,38,39,40,41],"u":"数学科会議","l":"数科"},"L276":{"k":"L","c":["3A"],"t":[32],"u":"数学","l":"3A","g":3,"su":{"32":"数学"}},"L277":{"k":"L","c":["3A"],"t":[32],"u":"数学","l":"3A","g":3,"su":{"32":"数学"}},"L278":{"k":"L","c":["3A"],"t":[32],"u":"数学","l":"3A","g":3,"su":{"32":"数学"}},"L279":{"k":"L","c":["2F"],"t":[32],"u":"数学2","l":"2F","g":2,"su":{"32":"数学2"}},"L280":{"k":"L","c":["3A"],"t":[32],"u":"数学","l":"3A","g":3,"su":{"32":"数学"}},"L281":{"k":"L","c":["2E"],"t":[32],"u":"数学2","l":"2E","g":2,"su":{"32":"数学2"}},"L282":{"k":"L","c":["3A"],"t":[32],"u":"数学","l":"3A","g":3,"su":{"32":"数学"}},"L283":{"k":"L","c":["2F"],"t":[32],"u":"数学2","l":"2F","g":2,"su":{"32":"数学2"}},"L284":{"k":"L","c":["2E"],"t":[32],"u":"数学2","l":"2E","g":2,"su":{"32":"数学2"}},"L285":{"k":"L","c":["1A"],"t":[33],"u":"数学2","l":"1A","g":1,"su":{"33":"数学2"}},"L286":{"k":"L","c":["4E"],"t":[33],"u":"数学A","l":"4E","g":4,"su":{"33":"数学A"}},"L287":{"k":"L","c":["4C"],"t":[33],"u":"数学A","l":"4C","g":4,"su":{"33":"数学A"}},"L288":{"k":"L","c":["4B"],"t":[33],"u":"数学A","l":"4B","g":4,"su":{"33":"数学A"}},"L289":{"k":"L","c":["4A"],"t":[33],"u":"数学Ⅰ","l":"4A","g":4,"su":{"33":"数学Ⅰ"}},"L290":{"k":"L","c":["4B"],"t":[33],"u":"数学A","l":"4B","g":4,"su":{"33":"数学A"}},"L291":{"k":"L","c":["4E"],"t":[33],"u":"数学A","l":"4E","g":4,"su":{"33":"数学A"}},"L292":{"k":"L","c":["4D"],"t":[33],"u":"数学Ⅰ","l":"4D","g":4,"su":{"33":"数学Ⅰ"}},"L293":{"k":"L","c":["4A"],"t":[33],"u":"数学Ⅰ","l":"4A","g":4,"su":{"33":"数学Ⅰ"}},"L295":{"k":"L","c":["4D"],"t":[33],"u":"数学Ⅰ","l":"4D","g":4,"su":{"33":"数学Ⅰ"}},"L296":{"k":"L","c":["1A"],"t":[33],"u":"数学2","l":"1A","g":1,"su":{"33":"数学2"}},"L297":{"k":"L","c":["4C"],"t":[33],"u":"数学A","l":"4C","g":4,"su":{"33":"数学A"}},"L298":{"k":"L","c":["4D"],"t":[33],"u":"数学Ⅰ","l":"4D","g":4,"su":{"33":"数学Ⅰ"}},"L299":{"k":"L","c":["1A"],"t":[33],"u":"数学2","l":"1A","g":1,"su":{"33":"数学2"}},"L300":{"k":"L","c":["4A"],"t":[33],"u":"数学Ⅰ","l":"4A","g":4,"su":{"33":"数学Ⅰ"}},"L301":{"k":"L","c":["4E"],"t":[35],"u":"数学Ⅰ","l":"4E","g":4,"su":{"35":"数学Ⅰ"}},"L302":{"k":"L","c":["4D"],"t":[35],"u":"数学A","l":"4D","g":4,"su":{"35":"数学A"}},"L303":{"k":"L","c":["4E"],"t":[35],"u":"数学Ⅰ","l":"4E","g":4,"su":{"35":"数学Ⅰ"}},"L304":{"k":"L","c":["4A"],"t":[35],"u":"数学A","l":"4A","g":4,"su":{"35":"数学A"}},"L305":{"k":"L","c":["4E"],"t":[35],"u":"数学Ⅰ","l":"4E","g":4,"su":{"35":"数学Ⅰ"}},"L306":{"k":"L","c":["4D"],"t":[35],"u":"数学A","l":"4D","g":4,"su":{"35":"数学A"}},"L307":{"k":"L","c":["4A"],"t":[35],"u":"数学A","l":"4A","g":4,"su":{"35":"数学A"}},"L308":{"k":"L","c":["5A","5B"],"t":[36,39,40],"u":"理系数学Ⅱy／理系数学Ⅱz","l":"5AB","g":5,"su":{"36":"理系数学Ⅱy","39":"理系数学Ⅱz","40":"理系数学Ⅱz"}},"L309":{"k":"L","c":["2D"],"t":[36],"u":"数学1","l":"2D","g":2,"su":{"36":"数学1"}},"L310":{"k":"L","c":["2D"],"t":[36],"u":"数学1","l":"2D","g":2,"su":{"36":"数学1"}},"L311":{"k":"L","c":["5A","5B"],"t":[36,39,40],"u":"理系数学Ⅱy／理系数学Ⅱz","l":"5AB","g":5,"su":{"36":"理系数学Ⅱy","39":"理系数学Ⅱz","40":"理系数学Ⅱz"}},"L312":{"k":"L","c":["5A","5B"],"t":[36,39,40],"u":"理系数学Ⅱy／理系数学Ⅱz","l":"5AB","g":5,"su":{"36":"理系数学Ⅱy","39":"理系数学Ⅱz","40":"理系数学Ⅱz"}},"L313":{"k":"L","c":["2D"],"t":[36],"u":"数学1","l":"2D","g":2,"su":{"36":"数学1"}},"L314":{"k":"L","c":["2C"],"t":[36],"u":"数学2","l":"2C","g":2,"su":{"36":"数学2"}},"L315":{"k":"L","c":["5A","5B"],"t":[36,39,40],"u":"理系数学Ⅱy／理系数学Ⅱz","l":"5AB","g":5,"su":{"36":"理系数学Ⅱy","39":"理系数学Ⅱz","40":"理系数学Ⅱz"}},"L316":{"k":"L","c":["2C"],"t":[36],"u":"数学2","l":"2C","g":2,"su":{"36":"数学2"}},"L317":{"k":"L","c":["3E"],"t":[37],"u":"数学","l":"3E","g":3,"su":{"37":"数学"}},"L318":{"k":"L","c":["5E"],"t":[37],"u":"文系数学Ⅱy","l":"5E","g":5,"su":{"37":"文系数学Ⅱy"}},"L319":{"k":"L","c":["3C"],"t":[37],"u":"数学","l":"3C","g":3,"su":{"37":"数学"}},"L320":{"k":"L","c":["3C"],"t":[37],"u":"数学","l":"3C","g":3,"su":{"37":"数学"}},"L321":{"k":"L","c":["3E"],"t":[37],"u":"数学","l":"3E","g":3,"su":{"37":"数学"}},"L324":{"k":"L","c":["3C"],"t":[37],"u":"数学","l":"3C","g":3,"su":{"37":"数学"}},"L325":{"k":"L","c":["5E"],"t":[37],"u":"文系数学Ⅱy","l":"5E","g":5,"su":{"37":"文系数学Ⅱy"}},"L326":{"k":"L","c":["3E"],"t":[37],"u":"数学","l":"3E","g":3,"su":{"37":"数学"}},"L327":{"k":"L","c":["5E"],"t":[37],"u":"文系数学Ⅱy","l":"5E","g":5,"su":{"37":"文系数学Ⅱy"}},"L328":{"k":"L","c":["3C"],"t":[37],"u":"数学","l":"3C","g":3,"su":{"37":"数学"}},"L329":{"k":"L","c":["3E"],"t":[37],"u":"数学","l":"3E","g":3,"su":{"37":"数学"}},"L330":{"k":"L","c":["5E"],"t":[37],"u":"文系数学Ⅱy","l":"5E","g":5,"su":{"37":"文系数学Ⅱy"}},"L331":{"k":"L","c":["3C"],"t":[37],"u":"数学","l":"3C","g":3,"su":{"37":"数学"}},"L332":{"k":"L","c":["3E"],"t":[37],"u":"数学","l":"3E","g":3,"su":{"37":"数学"}},"L333":{"k":"L","c":["2A"],"t":[38],"u":"数学1","l":"2A","g":2,"su":{"38":"数学1"}},"L334":{"k":"L","c":["1D"],"t":[38],"u":"数学2","l":"1D","g":1,"su":{"38":"数学2"}},"L335":{"k":"L","c":["5B"],"t":[38],"u":"理系数学B","l":"5B","g":5,"su":{"38":"理系数学B"}},"L336":{"k":"L","c":["2A"],"t":[38,46],"u":"道徳","l":"2A","g":2,"su":{"38":"道徳","46":"道徳"}},"L337":{"k":"L","c":["2B"],"t":[38],"u":"数学1","l":"2B","g":2,"su":{"38":"数学1"}},"L339":{"k":"L","c":["5B"],"t":[38],"u":"理系数学B","l":"5B","g":5,"su":{"38":"理系数学B"}},"L340":{"k":"L","c":["2B"],"t":[38],"u":"数学1","l":"2B","g":2,"su":{"38":"数学1"}},"L341":{"k":"L","c":["1F"],"t":[38],"u":"数学2","l":"1F","g":1,"su":{"38":"数学2"}},"L342":{"k":"L","c":["1D"],"t":[38],"u":"数学2","l":"1D","g":1,"su":{"38":"数学2"}},"L343":{"k":"L","c":["2A"],"t":[38],"u":"数学1","l":"2A","g":2,"su":{"38":"数学1"}},"L344":{"k":"L","c":["2B"],"t":[38],"u":"数学1","l":"2B","g":2,"su":{"38":"数学1"}},"L345":{"k":"L","c":["1F"],"t":[38],"u":"数学2","l":"1F","g":1,"su":{"38":"数学2"}},"L346":{"k":"L","c":["1D"],"t":[38],"u":"数学2","l":"1D","g":1,"su":{"38":"数学2"}},"L347":{"k":"L","c":["2A"],"t":[38],"u":"数学1","l":"2A","g":2,"su":{"38":"数学1"}},"L348":{"k":"L","c":["1F"],"t":[38],"u":"数学2","l":"1F","g":1,"su":{"38":"数学2"}},"L349":{"k":"L","c":["5C"],"t":[39],"u":"文系数学Ⅱy","l":"5C","g":5,"su":{"39":"文系数学Ⅱy"}},"L350":{"k":"L","c":["5D"],"t":[39],"u":"文系数学Ⅱy","l":"5D","g":5,"su":{"39":"文系数学Ⅱy"}},"L351":{"k":"L","c":["1A"],"t":[39],"u":"数学1","l":"1A","g":1,"su":{"39":"数学1"}},"L352":{"k":"L","c":["5C"],"t":[39],"u":"文系数学Ⅱy","l":"5C","g":5,"su":{"39":"文系数学Ⅱy"}},"L353":{"k":"L","c":["5D"],"t":[39],"u":"文系数学Ⅱy","l":"5D","g":5,"su":{"39":"文系数学Ⅱy"}},"L354":{"k":"L","c":["1A"],"t":[39],"u":"数学1","l":"1A","g":1,"su":{"39":"数学1"}},"L356":{"k":"L","c":["5C"],"t":[39],"u":"文系数学Ⅱy","l":"5C","g":5,"su":{"39":"文系数学Ⅱy"}},"L357":{"k":"L","c":["1A"],"t":[39],"u":"数学1","l":"1A","g":1,"su":{"39":"数学1"}},"L358":{"k":"L","c":["5D"],"t":[39],"u":"文系数学Ⅱy","l":"5D","g":5,"su":{"39":"文系数学Ⅱy"}},"L359":{"k":"L","c":["5D"],"t":[39],"u":"文系数学Ⅱy","l":"5D","g":5,"su":{"39":"文系数学Ⅱy"}},"L360":{"k":"L","c":["5C"],"t":[39],"u":"文系数学Ⅱy","l":"5C","g":5,"su":{"39":"文系数学Ⅱy"}},"L361":{"k":"L","c":["1E"],"t":[40],"u":"数学1","l":"1E","g":1,"su":{"40":"数学1"}},"L362":{"k":"L","c":["1B"],"t":[40],"u":"数学1","l":"1B","g":1,"su":{"40":"数学1"}},"L363":{"k":"L","c":["5C"],"t":[40,77,84],"u":"文系数学B／英語表現演習Ⅱ","l":"5C","g":5,"su":{"40":"文系数学B","77":"英語表現演習Ⅱ","84":"英語表現演習Ⅱ"}},"L364":{"k":"L","c":["1E"],"t":[40],"u":"数学1","l":"1E","g":1,"su":{"40":"数学1"}},"L365":{"k":"L","c":["1C"],"t":[40],"u":"数学2","l":"1C","g":1,"su":{"40":"数学2"}},"L366":{"k":"L","c":["1B"],"t":[40],"u":"数学1","l":"1B","g":1,"su":{"40":"数学1"}},"L367":{"k":"L","c":["1E"],"t":[40],"u":"数学1","l":"1E","g":1,"su":{"40":"数学1"}},"L368":{"k":"L","c":["1C"],"t":[40],"u":"数学2","l":"1C","g":1,"su":{"40":"数学2"}},"L369":{"k":"L","c":["5C"],"t":[40,77,84],"u":"文系数学B／英語表現演習Ⅱ","l":"5C","g":5,"su":{"40":"文系数学B","77":"英語表現演習Ⅱ","84":"英語表現演習Ⅱ"}},"L370":{"k":"L","c":["1C"],"t":[40],"u":"数学2","l":"1C","g":1,"su":{"40":"数学2"}},"L371":{"k":"L","c":["1B"],"t":[40],"u":"数学1","l":"1B","g":1,"su":{"40":"数学1"}},"L372":{"k":"L","c":["2E"],"t":[41],"u":"数学1","l":"2E","g":2,"su":{"41":"数学1"}},"L373":{"k":"L","c":["1B"],"t":[41],"u":"数学2","l":"1B","g":1,"su":{"41":"数学2"}},"L374":{"k":"L","c":["2B"],"t":[41],"u":"数学2","l":"2B","g":2,"su":{"41":"数学2"}},"L375":{"k":"L","c":["2F"],"t":[41],"u":"数学1","l":"2F","g":2,"su":{"41":"数学1"}},"L376":{"k":"L","c":["2C"],"t":[41],"u":"数学1","l":"2C","g":2,"su":{"41":"数学1"}},"L377":{"k":"L","c":["1B"],"t":[41],"u":"数学2","l":"1B","g":1,"su":{"41":"数学2"}},"L378":{"k":"L","c":["2E"],"t":[41],"u":"数学1","l":"2E","g":2,"su":{"41":"数学1"}},"L379":{"k":"L","c":["2C"],"t":[41],"u":"数学1","l":"2C","g":2,"su":{"41":"数学1"}},"L380":{"k":"L","c":["2F"],"t":[41],"u":"数学1","l":"2F","g":2,"su":{"41":"数学1"}},"L381":{"k":"L","c":["1B"],"t":[41],"u":"数学2","l":"1B","g":1,"su":{"41":"数学2"}},"L382":{"k":"L","c":["2F"],"t":[41],"u":"数学1","l":"2F","g":2,"su":{"41":"数学1"}},"L383":{"k":"L","c":["2C"],"t":[41],"u":"数学1","l":"2C","g":2,"su":{"41":"数学1"}},"L384":{"k":"L","c":["2E"],"t":[41],"u":"数学1","l":"2E","g":2,"su":{"41":"数学1"}},"L385":{"k":"L","c":["2B"],"t":[41],"u":"数学2","l":"2B","g":2,"su":{"41":"数学2"}},"L386":{"k":"L","c":["1D"],"t":[42],"u":"数学1","l":"1D","g":1,"su":{"42":"数学1"}},"L387":{"k":"L","c":["1F"],"t":[42],"u":"数学1","l":"1F","g":1,"su":{"42":"数学1"}},"L388":{"k":"L","c":["1C"],"t":[42],"u":"数学1","l":"1C","g":1,"su":{"42":"数学1"}},"L389":{"k":"L","c":["1E"],"t":[42],"u":"数学2","l":"1E","g":1,"su":{"42":"数学2"}},"L390":{"k":"L","c":["1F"],"t":[42],"u":"数学1","l":"1F","g":1,"su":{"42":"数学1"}},"L391":{"k":"L","c":["1C"],"t":[42],"u":"数学1","l":"1C","g":1,"su":{"42":"数学1"}},"L392":{"k":"L","c":["1D"],"t":[42],"u":"数学1","l":"1D","g":1,"su":{"42":"数学1"}},"L393":{"k":"L","c":["2D"],"t":[42],"u":"数学2","l":"2D","g":2,"su":{"42":"数学2"}},"L394":{"k":"L","c":["1F"],"t":[42],"u":"数学1","l":"1F","g":1,"su":{"42":"数学1"}},"L395":{"k":"L","c":["1C"],"t":[42],"u":"数学1","l":"1C","g":1,"su":{"42":"数学1"}},"L396":{"k":"L","c":["1E"],"t":[42],"u":"数学2","l":"1E","g":1,"su":{"42":"数学2"}},"L397":{"k":"L","c":["2D"],"t":[42],"u":"数学2","l":"2D","g":2,"su":{"42":"数学2"}},"L398":{"k":"L","c":["2A"],"t":[42],"u":"数学2","l":"2A","g":2,"su":{"42":"数学2"}},"L399":{"k":"L","c":["1D"],"t":[42],"u":"数学1","l":"1D","g":1,"su":{"42":"数学1"}},"L400":{"k":"L","c":["1E"],"t":[42],"u":"数学2","l":"1E","g":1,"su":{"42":"数学2"}},"L401":{"k":"L","c":["2A"],"t":[42],"u":"数学2","l":"2A","g":2,"su":{"42":"数学2"}},"L402":{"k":"L","c":["3B"],"t":[43],"u":"数学","l":"3B","g":3,"su":{"43":"数学"}},"L403":{"k":"L","c":["4C"],"t":[43],"u":"数学Ⅰ","l":"4C","g":4,"su":{"43":"数学Ⅰ"}},"L404":{"k":"L","c":["3D"],"t":[43],"u":"数学","l":"3D","g":3,"su":{"43":"数学"}},"L405":{"k":"L","c":["3D"],"t":[43],"u":"数学","l":"3D","g":3,"su":{"43":"数学"}},"L406":{"k":"L","c":["5A"],"t":[43],"u":"理系数学B","l":"5A","g":5,"su":{"43":"理系数学B"}},"L407":{"k":"L","c":["3B"],"t":[43],"u":"数学","l":"3B","g":3,"su":{"43":"数学"}},"L408":{"k":"L","c":["4B"],"t":[43],"u":"数学Ⅰ","l":"4B","g":4,"su":{"43":"数学Ⅰ"}},"L409":{"k":"L","c":["3D"],"t":[43],"u":"数学","l":"3D","g":3,"su":{"43":"数学"}},"L410":{"k":"L","c":["4B"],"t":[43],"u":"数学Ⅰ","l":"4B","g":4,"su":{"43":"数学Ⅰ"}},"L411":{"k":"L","c":["4C"],"t":[43],"u":"数学Ⅰ","l":"4C","g":4,"su":{"43":"数学Ⅰ"}},"L412":{"k":"L","c":["3B"],"t":[43],"u":"数学","l":"3B","g":3,"su":{"43":"数学"}},"L413":{"k":"L","c":["3B"],"t":[43],"u":"数学","l":"3B","g":3,"su":{"43":"数学"}},"L414":{"k":"L","c":["3D"],"t":[43],"u":"数学","l":"3D","g":3,"su":{"43":"数学"}},"L415":{"k":"L","c":["4C"],"t":[43],"u":"数学Ⅰ","l":"4C","g":4,"su":{"43":"数学Ⅰ"}},"L416":{"k":"L","c":["4B"],"t":[43],"u":"数学Ⅰ","l":"4B","g":4,"su":{"43":"数学Ⅰ"}},"L417":{"k":"L","c":["5A"],"t":[43],"u":"理系数学B","l":"5A","g":5,"su":{"43":"理系数学B"}},"L418":{"k":"L","c":["3D"],"t":[43],"u":"数学","l":"3D","g":3,"su":{"43":"数学"}},"L419":{"k":"L","c":["3B"],"t":[43],"u":"数学","l":"3B","g":3,"su":{"43":"数学"}},"L420":{"k":"L","c":["2B"],"t":[45],"u":"理科2","l":"2B","g":2,"su":{"45":"理科2"}},"L421":{"k":"L","c":["1C"],"t":[45],"u":"理科2","l":"1C","g":1,"su":{"45":"理科2"}},"L422":{"k":"L","c":["1A"],"t":[45],"u":"理科2","l":"1A","g":1,"su":{"45":"理科2"}},"L423":{"k":"L","c":["2F"],"t":[45],"u":"理科2","l":"2F","g":2,"su":{"45":"理科2"}},"L424":{"k":"L","c":["1B"],"t":[45],"u":"理科2","l":"1B","g":1,"su":{"45":"理科2"}},"L425":{"k":"L","c":["2F"],"t":[45],"u":"理科2","l":"2F","g":2,"su":{"45":"理科2"}},"L426":{"k":"L","c":["1B"],"t":[45],"u":"理科2","l":"1B","g":1,"su":{"45":"理科2"}},"L428":{"k":"L","c":["1C"],"t":[45],"u":"理科2","l":"1C","g":1,"su":{"45":"理科2"}},"L429":{"k":"L","c":["2D"],"t":[45],"u":"理科2","l":"2D","g":2,"su":{"45":"理科2"}},"L430":{"k":"L","c":["1A"],"t":[45,80],"u":"道徳","l":"1A","g":1,"su":{"45":"道徳","80":"道徳"}},"M16":{"k":"M","c":[],"t":[45,46,47,48,49,50,51,52,53,54,55],"u":"理科科会議","l":"理科"},"L431":{"k":"L","c":["1A"],"t":[45],"u":"理科2","l":"1A","g":1,"su":{"45":"理科2"}},"L432":{"k":"L","c":["2B"],"t":[45],"u":"理科2","l":"2B","g":2,"su":{"45":"理科2"}},"M17":{"k":"M","c":[],"t":[45,46,47,48,49,50,51,52,53,54,55],"u":"理科科会議","l":"理科"},"L433":{"k":"L","c":["2D"],"t":[45],"u":"理科2","l":"2D","g":2,"su":{"45":"理科2"}},"L434":{"k":"L","c":["2D"],"t":[46],"u":"理科1","l":"2D","g":2,"su":{"46":"理科1"}},"L435":{"k":"L","c":["2F"],"t":[46,79],"u":"道徳","l":"2F","g":2,"su":{"46":"道徳","79":"道徳"}},"L436":{"k":"L","c":["2E"],"t":[46,66],"u":"道徳","l":"2E","g":2,"su":{"46":"道徳","66":"道徳"}},"L437":{"k":"L","c":["2C"],"t":[46,84],"u":"道徳","l":"2C","g":2,"su":{"46":"道徳","84":"道徳"}},"L438":{"k":"L","c":["2D"],"t":[46],"u":"理科1","l":"2D","g":2,"su":{"46":"理科1"}},"L439":{"k":"L","c":["4D"],"t":[47],"u":"物理基礎","l":"4D","g":4,"su":{"47":"物理基礎"}},"L440":{"k":"L","c":["4A"],"t":[47],"u":"物理基礎","l":"4A","g":4,"su":{"47":"物理基礎"}},"L441":{"k":"L","c":["4D"],"t":[47],"u":"物理基礎","l":"4D","g":4,"su":{"47":"物理基礎"}},"L442":{"k":"L","c":["4E"],"t":[47],"u":"物理基礎","l":"4E","g":4,"su":{"47":"物理基礎"}},"L443":{"k":"L","c":["4A"],"t":[47],"u":"物理基礎","l":"4A","g":4,"su":{"47":"物理基礎"}},"L444":{"k":"L","c":["4C"],"t":[47],"u":"物理基礎","l":"4C","g":4,"su":{"47":"物理基礎"}},"L445":{"k":"L","c":["4E"],"t":[47],"u":"物理基礎","l":"4E","g":4,"su":{"47":"物理基礎"}},"L446":{"k":"L","c":["4C"],"t":[47],"u":"物理基礎","l":"4C","g":4,"su":{"47":"物理基礎"}},"L447":{"k":"L","c":["1C"],"t":[48],"u":"理科1","l":"1C","g":1,"su":{"48":"理科1"}},"L448":{"k":"L","c":["1C"],"t":[48],"u":"理科1","l":"1C","g":1,"su":{"48":"理科1"}},"L449":{"k":"L","c":["3D"],"t":[49],"u":"理科2","l":"3D","g":3,"su":{"49":"理科2"}},"L450":{"k":"L","c":["3C"],"t":[49],"u":"理科2","l":"3C","g":3,"su":{"49":"理科2"}},"L451":{"k":"L","c":["5B"],"t":[49,51],"u":"生物／物理","l":"5B","g":5,"su":{"49":"生物","51":"物理"}},"L452":{"k":"L","c":["3A"],"t":[49],"u":"理科2","l":"3A","g":3,"su":{"49":"理科2"}},"L453":{"k":"L","c":["3D"],"t":[49],"u":"理科2","l":"3D","g":3,"su":{"49":"理科2"}},"L454":{"k":"L","c":["5B"],"t":[49,51],"u":"生物／物理","l":"5B","g":5,"su":{"49":"生物","51":"物理"}},"L455":{"k":"L","c":["5B"],"t":[49,51],"u":"生物／物理","l":"5B","g":5,"su":{"49":"生物","51":"物理"}},"L456":{"k":"L","c":["3A"],"t":[49],"u":"理科2","l":"3A","g":3,"su":{"49":"理科2"}},"L457":{"k":"L","c":["3C"],"t":[49],"u":"理科2","l":"3C","g":3,"su":{"49":"理科2"}},"L458":{"k":"L","c":["5B"],"t":[49,51],"u":"生物／物理","l":"5B","g":5,"su":{"49":"生物","51":"物理"}},"L459":{"k":"L","c":["5A"],"t":[50],"u":"化学","l":"5A","g":5,"su":{"50":"化学"}},"L460":{"k":"L","c":["4A"],"t":[50],"u":"化学基礎","l":"4A","g":4,"su":{"50":"化学基礎"}},"L461":{"k":"L","c":["5B"],"t":[50],"u":"化学","l":"5B","g":5,"su":{"50":"化学"}},"L462":{"k":"L","c":["5A"],"t":[50],"u":"化学","l":"5A","g":5,"su":{"50":"化学"}},"L463":{"k":"L","c":["5A"],"t":[50],"u":"化学","l":"5A","g":5,"su":{"50":"化学"}},"L464":{"k":"L","c":["5B"],"t":[50],"u":"化学","l":"5B","g":5,"su":{"50":"化学"}},"L465":{"k":"L","c":["5B"],"t":[50],"u":"化学","l":"5B","g":5,"su":{"50":"化学"}},"L466":{"k":"L","c":["4A"],"t":[50],"u":"化学基礎","l":"4A","g":4,"su":{"50":"化学基礎"}},"L467":{"k":"L","c":["5A"],"t":[50],"u":"化学","l":"5A","g":5,"su":{"50":"化学"}},"L468":{"k":"L","c":["5B"],"t":[50],"u":"化学","l":"5B","g":5,"su":{"50":"化学"}},"L469":{"k":"L","c":["2F"],"t":[51],"u":"理科1","l":"2F","g":2,"su":{"51":"理科1"}},"L470":{"k":"L","c":["5A"],"t":[51],"u":"物理","l":"5A","g":5,"su":{"51":"物理"}},"L471":{"k":"L","c":["4B"],"t":[51],"u":"物理基礎","l":"4B","g":4,"su":{"51":"物理基礎"}},"L472":{"k":"L","c":["2A"],"t":[51],"u":"理科1","l":"2A","g":2,"su":{"51":"理科1"}},"L473":{"k":"L","c":["5A"],"t":[51],"u":"物理","l":"5A","g":5,"su":{"51":"物理"}},"L474":{"k":"L","c":["2F"],"t":[51],"u":"理科1","l":"2F","g":2,"su":{"51":"理科1"}},"L476":{"k":"L","c":["4B"],"t":[51],"u":"物理基礎","l":"4B","g":4,"su":{"51":"物理基礎"}},"L477":{"k":"L","c":["5A"],"t":[51],"u":"物理","l":"5A","g":5,"su":{"51":"物理"}},"L478":{"k":"L","c":["2A"],"t":[51],"u":"理科1","l":"2A","g":2,"su":{"51":"理科1"}},"L479":{"k":"L","c":["5A"],"t":[51],"u":"物理","l":"5A","g":5,"su":{"51":"物理"}},"L480":{"k":"L","c":["2C"],"t":[52],"u":"理科1","l":"2C","g":2,"su":{"52":"理科1"}},"L481":{"k":"L","c":["1F"],"t":[52],"u":"理科1","l":"1F","g":1,"su":{"52":"理科1"}},"L482":{"k":"L","c":["2E"],"t":[52],"u":"理科1","l":"2E","g":2,"su":{"52":"理科1"}},"L483":{"k":"L","c":["2C"],"t":[52],"u":"理科1","l":"2C","g":2,"su":{"52":"理科1"}},"L484":{"k":"L","c":["1B"],"t":[52],"u":"理科1","l":"1B","g":1,"su":{"52":"理科1"}},"L485":{"k":"L","c":["1E"],"t":[52],"u":"理科1","l":"1E","g":1,"su":{"52":"理科1"}},"L486":{"k":"L","c":["1D"],"t":[52],"u":"理科1","l":"1D","g":1,"su":{"52":"理科1"}},"L488":{"k":"L","c":["2B"],"t":[52],"u":"理科1","l":"2B","g":2,"su":{"52":"理科1"}},"L489":{"k":"L","c":["1D"],"t":[52,80],"u":"道徳","l":"1D","g":1,"su":{"52":"道徳","80":"道徳"}},"L490":{"k":"L","c":["1E"],"t":[52],"u":"理科1","l":"1E","g":1,"su":{"52":"理科1"}},"L491":{"k":"L","c":["1B"],"t":[52],"u":"理科1","l":"1B","g":1,"su":{"52":"理科1"}},"L492":{"k":"L","c":["2E"],"t":[52],"u":"理科1","l":"2E","g":2,"su":{"52":"理科1"}},"L493":{"k":"L","c":["1D"],"t":[52],"u":"理科1","l":"1D","g":1,"su":{"52":"理科1"}},"L494":{"k":"L","c":["2B"],"t":[52],"u":"理科1","l":"2B","g":2,"su":{"52":"理科1"}},"L495":{"k":"L","c":["1F"],"t":[52],"u":"理科1","l":"1F","g":1,"su":{"52":"理科1"}},"L496":{"k":"L","c":["3A"],"t":[53],"u":"理科1","l":"3A","g":3,"su":{"53":"理科1"}},"L497":{"k":"L","c":["3B"],"t":[53],"u":"理科1","l":"3B","g":3,"su":{"53":"理科1"}},"L498":{"k":"L","c":["3D"],"t":[53],"u":"理科1","l":"3D","g":3,"su":{"53":"理科1"}},"L499":{"k":"L","c":["3E"],"t":[53],"u":"理科1","l":"3E","g":3,"su":{"53":"理科1"}},"L500":{"k":"L","c":["3E"],"t":[53],"u":"理科1","l":"3E","g":3,"su":{"53":"理科1"}},"L501":{"k":"L","c":["3C"],"t":[53],"u":"理科1","l":"3C","g":3,"su":{"53":"理科1"}},"L502":{"k":"L","c":["3C"],"t":[53],"u":"理科1","l":"3C","g":3,"su":{"53":"理科1"}},"L503":{"k":"L","c":["3B"],"t":[53],"u":"理科1","l":"3B","g":3,"su":{"53":"理科1"}},"L504":{"k":"L","c":["3A"],"t":[53],"u":"理科1","l":"3A","g":3,"su":{"53":"理科1"}},"L505":{"k":"L","c":["3D"],"t":[53],"u":"理科1","l":"3D","g":3,"su":{"53":"理科1"}},"L506":{"k":"L","c":["4D"],"t":[54],"u":"化学基礎","l":"4D","g":4,"su":{"54":"化学基礎"}},"L507":{"k":"L","c":["1A"],"t":[54],"u":"理科1","l":"1A","g":1,"su":{"54":"理科1"}},"L508":{"k":"L","c":["4E"],"t":[54],"u":"化学基礎","l":"4E","g":4,"su":{"54":"化学基礎"}},"L509":{"k":"L","c":["4C"],"t":[54],"u":"化学基礎","l":"4C","g":4,"su":{"54":"化学基礎"}},"L510":{"k":"L","c":["4B"],"t":[54],"u":"化学基礎","l":"4B","g":4,"su":{"54":"化学基礎"}},"L512":{"k":"L","c":["4B"],"t":[54],"u":"化学基礎","l":"4B","g":4,"su":{"54":"化学基礎"}},"L513":{"k":"L","c":["4C"],"t":[54],"u":"化学基礎","l":"4C","g":4,"su":{"54":"化学基礎"}},"L514":{"k":"L","c":["1A"],"t":[54],"u":"理科1","l":"1A","g":1,"su":{"54":"理科1"}},"L515":{"k":"L","c":["4E"],"t":[54],"u":"化学基礎","l":"4E","g":4,"su":{"54":"化学基礎"}},"L516":{"k":"L","c":["4D"],"t":[54],"u":"化学基礎","l":"4D","g":4,"su":{"54":"化学基礎"}},"L517":{"k":"L","c":["4A"],"t":[55],"u":"生物基礎","l":"4A","g":4,"su":{"55":"生物基礎"}},"L518":{"k":"L","c":["4C"],"t":[55],"u":"生物基礎","l":"4C","g":4,"su":{"55":"生物基礎"}},"L519":{"k":"L","c":["4D"],"t":[55],"u":"生物基礎","l":"4D","g":4,"su":{"55":"生物基礎"}},"L520":{"k":"L","c":["4B"],"t":[55],"u":"生物基礎","l":"4B","g":4,"su":{"55":"生物基礎"}},"L521":{"k":"L","c":["4C"],"t":[55],"u":"生物基礎","l":"4C","g":4,"su":{"55":"生物基礎"}},"L522":{"k":"L","c":["4E"],"t":[55],"u":"生物基礎","l":"4E","g":4,"su":{"55":"生物基礎"}},"L523":{"k":"L","c":["4B"],"t":[55],"u":"生物基礎","l":"4B","g":4,"su":{"55":"生物基礎"}},"L524":{"k":"L","c":["4A"],"t":[55],"u":"生物基礎","l":"4A","g":4,"su":{"55":"生物基礎"}},"L525":{"k":"L","c":["4D"],"t":[55],"u":"生物基礎","l":"4D","g":4,"su":{"55":"生物基礎"}},"L526":{"k":"L","c":["4E"],"t":[55],"u":"生物基礎","l":"4E","g":4,"su":{"55":"生物基礎"}},"L527":{"k":"L","c":["2C"],"t":[56],"u":"理科2","l":"2C","g":2,"su":{"56":"理科2"}},"L528":{"k":"L","c":["1E"],"t":[56],"u":"理科2","l":"1E","g":1,"su":{"56":"理科2"}},"L529":{"k":"L","c":["2E"],"t":[56],"u":"理科2","l":"2E","g":2,"su":{"56":"理科2"}},"L530":{"k":"L","c":["1F"],"t":[56],"u":"理科2","l":"1F","g":1,"su":{"56":"理科2"}},"L531":{"k":"L","c":["1D"],"t":[56],"u":"理科2","l":"1D","g":1,"su":{"56":"理科2"}},"L532":{"k":"L","c":["1D"],"t":[56],"u":"理科2","l":"1D","g":1,"su":{"56":"理科2"}},"L533":{"k":"L","c":["3B"],"t":[56],"u":"理科2","l":"3B","g":3,"su":{"56":"理科2"}},"L534":{"k":"L","c":["2A"],"t":[56],"u":"理科2","l":"2A","g":2,"su":{"56":"理科2"}},"L535":{"k":"L","c":["1F"],"t":[56],"u":"理科2","l":"1F","g":1,"su":{"56":"理科2"}},"L536":{"k":"L","c":["2E"],"t":[56],"u":"理科2","l":"2E","g":2,"su":{"56":"理科2"}},"L537":{"k":"L","c":["3B"],"t":[56],"u":"理科2","l":"3B","g":3,"su":{"56":"理科2"}},"L538":{"k":"L","c":["3E"],"t":[56],"u":"理科2","l":"3E","g":3,"su":{"56":"理科2"}},"L539":{"k":"L","c":["2C"],"t":[56],"u":"理科2","l":"2C","g":2,"su":{"56":"理科2"}},"L540":{"k":"L","c":["2A"],"t":[56],"u":"理科2","l":"2A","g":2,"su":{"56":"理科2"}},"L541":{"k":"L","c":["3E"],"t":[56],"u":"理科2","l":"3E","g":3,"su":{"56":"理科2"}},"L542":{"k":"L","c":["1E"],"t":[56],"u":"理科2","l":"1E","g":1,"su":{"56":"理科2"}},"L543":{"k":"L","c":["5B"],"t":[57],"u":"体つくり","l":"5B","g":5,"su":{"57":"体つくり"}},"M18":{"k":"M","c":[],"t":[57,58,59],"u":"体育科会議","l":"体科"},"L544":{"k":"L","c":["1E"],"t":[57],"u":"空手","l":"1E","g":1,"su":{"57":"空手"}},"L545":{"k":"L","c":["1A"],"t":[57],"u":"空手","l":"1A","g":1,"su":{"57":"空手"}},"L546":{"k":"L","c":["2D"],"t":[57],"u":"演舞","l":"2D","g":2,"su":{"57":"演舞"}},"L547":{"k":"L","c":["1C"],"t":[57],"u":"空手","l":"1C","g":1,"su":{"57":"空手"}},"L548":{"k":"L","c":["1F"],"t":[57],"u":"空手","l":"1F","g":1,"su":{"57":"空手"}},"L549":{"k":"L","c":["2B"],"t":[57],"u":"演舞","l":"2B","g":2,"su":{"57":"演舞"}},"L550":{"k":"L","c":["5D"],"t":[57],"u":"体つくり","l":"5D","g":5,"su":{"57":"体つくり"}},"L551":{"k":"L","c":["3C"],"t":[58],"u":"陸上","l":"3C","g":3,"su":{"58":"陸上"}},"L552":{"k":"L","c":["2D"],"t":[58],"u":"演舞","l":"2D","g":2,"su":{"58":"演舞"}},"L553":{"k":"L","c":["2E"],"t":[58],"u":"演舞","l":"2E","g":2,"su":{"58":"演舞"}},"L554":{"k":"L","c":["3B"],"t":[58],"u":"陸上","l":"3B","g":3,"su":{"58":"陸上"}},"L555":{"k":"L","c":["2C"],"t":[58],"u":"演舞","l":"2C","g":2,"su":{"58":"演舞"}},"L556":{"k":"L","c":["2A"],"t":[58],"u":"演舞","l":"2A","g":2,"su":{"58":"演舞"}},"L559":{"k":"L","c":["5D"],"t":[58],"u":"体つくり","l":"5D","g":5,"su":{"58":"体つくり"}},"L560":{"k":"L","c":["2F"],"t":[58],"u":"演舞","l":"2F","g":2,"su":{"58":"演舞"}},"L561":{"k":"L","c":["4C"],"t":[58],"u":"保健","l":"4C","g":4,"su":{"58":"保健"}},"L562":{"k":"L","c":["4E"],"t":[58],"u":"保健","l":"4E","g":4,"su":{"58":"保健"}},"L563":{"k":"L","c":["4D"],"t":[58],"u":"保健","l":"4D","g":4,"su":{"58":"保健"}},"L564":{"k":"L","c":["4C"],"t":[59],"u":"体つくり","l":"4C","g":4,"su":{"59":"体つくり"}},"L565":{"k":"L","c":["4B"],"t":[59],"u":"体つくり","l":"4B","g":4,"su":{"59":"体つくり"}},"L566":{"k":"L","c":["2B"],"t":[59],"u":"演舞","l":"2B","g":2,"su":{"59":"演舞"}},"L567":{"k":"L","c":["1B"],"t":[59],"u":"体つくり","l":"1B","g":1,"su":{"59":"体つくり"}},"L568":{"k":"L","c":["5C"],"t":[59],"u":"保健","l":"5C","g":5,"su":{"59":"保健"}},"L569":{"k":"L","c":["2C"],"t":[59],"u":"演舞","l":"2C","g":2,"su":{"59":"演舞"}},"L570":{"k":"L","c":["5E"],"t":[59],"u":"保健","l":"5E","g":5,"su":{"59":"保健"}},"L571":{"k":"L","c":["2A"],"t":[59],"u":"演舞","l":"2A","g":2,"su":{"59":"演舞"}},"L572":{"k":"L","c":["1F"],"t":[59],"u":"体つくり","l":"1F","g":1,"su":{"59":"体つくり"}},"L573":{"k":"L","c":["4A"],"t":[59],"u":"体つくり","l":"4A","g":4,"su":{"59":"体つくり"}},"L574":{"k":"L","c":["1A"],"t":[59],"u":"体つくり","l":"1A","g":1,"su":{"59":"体つくり"}},"L575":{"k":"L","c":["2C"],"t":[60],"u":"演舞","l":"2C","g":2,"su":{"60":"演舞"}},"L576":{"k":"L","c":["2A"],"t":[60],"u":"演舞","l":"2A","g":2,"su":{"60":"演舞"}},"L577":{"k":"L","c":["3E"],"t":[60],"u":"保健","l":"3E","g":3,"su":{"60":"保健"}},"L578":{"k":"L","c":["5A"],"t":[60],"u":"体つくり","l":"5A","g":5,"su":{"60":"体つくり"}},"L579":{"k":"L","c":["5B"],"t":[60],"u":"体つくり","l":"5B","g":5,"su":{"60":"体つくり"}},"L580":{"k":"L","c":["1C"],"t":[60],"u":"体つくり","l":"1C","g":1,"su":{"60":"体つくり"}},"L581":{"k":"L","c":["4E"],"t":[60],"u":"体つくり","l":"4E","g":4,"su":{"60":"体つくり"}},"L582":{"k":"L","c":["3A"],"t":[60],"u":"保健","l":"3A","g":3,"su":{"60":"保健"}},"L583":{"k":"L","c":["1E"],"t":[60],"u":"体つくり","l":"1E","g":1,"su":{"60":"体つくり"}},"L584":{"k":"L","c":["4D"],"t":[60],"u":"体つくり","l":"4D","g":4,"su":{"60":"体つくり"}},"L585":{"k":"L","c":["3D"],"t":[60],"u":"保健","l":"3D","g":3,"su":{"60":"保健"}},"L586":{"k":"L","c":["1D"],"t":[60],"u":"体つくり","l":"1D","g":1,"su":{"60":"体つくり"}},"L587":{"k":"L","c":["2B"],"t":[61],"u":"演舞","l":"2B","g":2,"su":{"61":"演舞"}},"L588":{"k":"L","c":["2F"],"t":[61],"u":"演舞","l":"2F","g":2,"su":{"61":"演舞"}},"L589":{"k":"L","c":["1F"],"t":[61],"u":"フットサル","l":"1F","g":1,"su":{"61":"フットサル"}},"L590":{"k":"L","c":["3C"],"t":[61],"u":"保健","l":"3C","g":3,"su":{"61":"保健"}},"L591":{"k":"L","c":["2E"],"t":[61],"u":"演舞","l":"2E","g":2,"su":{"61":"演舞"}},"L592":{"k":"L","c":["4A"],"t":[61],"u":"バレー","l":"4A","g":4,"su":{"61":"バレー"}},"L593":{"k":"L","c":["4E"],"t":[61],"u":"バレー","l":"4E","g":4,"su":{"61":"バレー"}},"L594":{"k":"L","c":["1E"],"t":[61],"u":"フットサル","l":"1E","g":1,"su":{"61":"フットサル"}},"L595":{"k":"L","c":["3B"],"t":[61],"u":"保健","l":"3B","g":3,"su":{"61":"保健"}},"L596":{"k":"L","c":["5A"],"t":[61],"u":"体つくり","l":"5A","g":5,"su":{"61":"体つくり"}},"L597":{"k":"L","c":["5C"],"t":[61],"u":"体つくり","l":"5C","g":5,"su":{"61":"体つくり"}},"L598":{"k":"L","c":["5E"],"t":[61],"u":"体つくり","l":"5E","g":5,"su":{"61":"体つくり"}},"L599":{"k":"L","c":["4B"],"t":[61],"u":"バレー","l":"4B","g":4,"su":{"61":"バレー"}},"L600":{"k":"L","c":["5C"],"t":[62],"u":"体つくり","l":"5C","g":5,"su":{"62":"体つくり"}},"L601":{"k":"L","c":["1B"],"t":[62],"u":"空手","l":"1B","g":1,"su":{"62":"空手"}},"L602":{"k":"L","c":["5A"],"t":[62],"u":"保健","l":"5A","g":5,"su":{"62":"保健"}},"L603":{"k":"L","c":["2D"],"t":[62],"u":"演舞","l":"2D","g":2,"su":{"62":"演舞"}},"L604":{"k":"L","c":["5E"],"t":[62],"u":"体つくり","l":"5E","g":5,"su":{"62":"体つくり"}},"L605":{"k":"L","c":["3A"],"t":[62],"u":"陸上","l":"3A","g":3,"su":{"62":"陸上"}},"L606":{"k":"L","c":["1D"],"t":[62],"u":"空手","l":"1D","g":1,"su":{"62":"空手"}},"L607":{"k":"L","c":["2F"],"t":[62],"u":"演舞","l":"2F","g":2,"su":{"62":"演舞"}},"L608":{"k":"L","c":["3D"],"t":[62],"u":"陸上","l":"3D","g":3,"su":{"62":"陸上"}},"L609":{"k":"L","c":["5B"],"t":[62],"u":"保健","l":"5B","g":5,"su":{"62":"保健"}},"L610":{"k":"L","c":["3E"],"t":[62],"u":"陸上","l":"3E","g":3,"su":{"62":"陸上"}},"L611":{"k":"L","c":["5D"],"t":[62],"u":"保健","l":"5D","g":5,"su":{"62":"保健"}},"L612":{"k":"L","c":["2E"],"t":[62],"u":"演舞","l":"2E","g":2,"su":{"62":"演舞"}},"L613":{"k":"L","c":["1D"],"t":[63],"u":"フットサル","l":"1D","g":1,"su":{"63":"フットサル"}},"L614":{"k":"L","c":["1A"],"t":[63],"u":"フットサル","l":"1A","g":1,"su":{"63":"フットサル"}},"L615":{"k":"L","c":["3E"],"t":[63],"u":"体つくり","l":"3E","g":3,"su":{"63":"体つくり"}},"L616":{"k":"L","c":["3D"],"t":[63],"u":"体つくり","l":"3D","g":3,"su":{"63":"体つくり"}},"L617":{"k":"L","c":["4C"],"t":[63],"u":"バレー","l":"4C","g":4,"su":{"63":"バレー"}},"L618":{"k":"L","c":["4D"],"t":[63],"u":"バレー","l":"4D","g":4,"su":{"63":"バレー"}},"L619":{"k":"L","c":["3C"],"t":[63],"u":"体つくり","l":"3C","g":3,"su":{"63":"体つくり"}},"L620":{"k":"L","c":["4A"],"t":[63],"u":"保健","l":"4A","g":4,"su":{"63":"保健"}},"L621":{"k":"L","c":["4B"],"t":[63],"u":"保健","l":"4B","g":4,"su":{"63":"保健"}},"L622":{"k":"L","c":["3A"],"t":[63],"u":"体つくり","l":"3A","g":3,"su":{"63":"体つくり"}},"L623":{"k":"L","c":["3B"],"t":[63],"u":"体つくり","l":"3B","g":3,"su":{"63":"体つくり"}},"L624":{"k":"L","c":["1B"],"t":[63],"u":"フットサル","l":"1B","g":1,"su":{"63":"フットサル"}},"L625":{"k":"L","c":["1C"],"t":[63],"u":"フットサル","l":"1C","g":1,"su":{"63":"フットサル"}},"L626":{"k":"L","c":["1B"],"t":[64],"u":"美術","l":"1B","g":1,"su":{"64":"美術"}},"L627":{"k":"L","c":["4A","4B"],"t":[64,65,67],"u":"美術Ⅰ／音楽Ⅰ／書道Ⅰ","l":"4AB","g":4,"su":{"64":"美術Ⅰ","65":"音楽Ⅰ","67":"書道Ⅰ"}},"L628":{"k":"L","c":["4D","4E"],"t":[64,65,67],"u":"美術Ⅰ／音楽Ⅰ／書道Ⅰ","l":"4DE","g":4,"su":{"64":"美術Ⅰ","65":"音楽Ⅰ","67":"書道Ⅰ"}},"L629":{"k":"L","c":["2D"],"t":[64],"u":"美術","l":"2D","g":2,"su":{"64":"美術"}},"L630":{"k":"L","c":["1F"],"t":[64],"u":"美術","l":"1F","g":1,"su":{"64":"美術"}},"L631":{"k":"L","c":["1A"],"t":[64],"u":"美術","l":"1A","g":1,"su":{"64":"美術"}},"L632":{"k":"L","c":["1C"],"t":[64],"u":"美術","l":"1C","g":1,"su":{"64":"美術"}},"L633":{"k":"L","c":["2E"],"t":[64],"u":"美術","l":"2E","g":2,"su":{"64":"美術"}},"L634":{"k":"L","c":["2C"],"t":[64],"u":"美術","l":"2C","g":2,"su":{"64":"美術"}},"L635":{"k":"L","c":["2F"],"t":[64],"u":"美術","l":"2F","g":2,"su":{"64":"美術"}},"L636":{"k":"L","c":["2B"],"t":[64],"u":"美術","l":"2B","g":2,"su":{"64":"美術"}},"L637":{"k":"L","c":["2A"],"t":[64],"u":"美術","l":"2A","g":2,"su":{"64":"美術"}},"L638":{"k":"L","c":["1D"],"t":[64],"u":"美術","l":"1D","g":1,"su":{"64":"美術"}},"L639":{"k":"L","c":["1E"],"t":[64],"u":"美術","l":"1E","g":1,"su":{"64":"美術"}},"L640":{"k":"L","c":["3E"],"t":[65],"u":"音楽","l":"3E","g":3,"su":{"65":"音楽"}},"L641":{"k":"L","c":["4C"],"t":[65,67],"u":"音楽Ⅰ／書道Ⅰ","l":"4C","g":4,"su":{"65":"音楽Ⅰ","67":"書道Ⅰ"}},"L644":{"k":"L","c":["3C"],"t":[65],"u":"音楽","l":"3C","g":3,"su":{"65":"音楽"}},"L645":{"k":"L","c":["3D"],"t":[65],"u":"音楽","l":"3D","g":3,"su":{"65":"音楽"}},"L646":{"k":"L","c":["3B"],"t":[65],"u":"音楽","l":"3B","g":3,"su":{"65":"音楽"}},"L647":{"k":"L","c":["3A"],"t":[65],"u":"音楽","l":"3A","g":3,"su":{"65":"音楽"}},"L648":{"k":"L","c":["1F"],"t":[66],"u":"音楽","l":"1F","g":1,"su":{"66":"音楽"}},"L649":{"k":"L","c":["1A"],"t":[66],"u":"音楽","l":"1A","g":1,"su":{"66":"音楽"}},"L650":{"k":"L","c":["2C"],"t":[66],"u":"音楽","l":"2C","g":2,"su":{"66":"音楽"}},"L651":{"k":"L","c":["2E"],"t":[66],"u":"音楽","l":"2E","g":2,"su":{"66":"音楽"}},"L653":{"k":"L","c":["2F"],"t":[66],"u":"音楽","l":"2F","g":2,"su":{"66":"音楽"}},"L654":{"k":"L","c":["2B"],"t":[66],"u":"音楽","l":"2B","g":2,"su":{"66":"音楽"}},"L655":{"k":"L","c":["1D"],"t":[66],"u":"音楽","l":"1D","g":1,"su":{"66":"音楽"}},"L656":{"k":"L","c":["2D"],"t":[66],"u":"音楽","l":"2D","g":2,"su":{"66":"音楽"}},"L657":{"k":"L","c":["1E"],"t":[66],"u":"音楽","l":"1E","g":1,"su":{"66":"音楽"}},"L658":{"k":"L","c":["2A"],"t":[66],"u":"音楽","l":"2A","g":2,"su":{"66":"音楽"}},"L659":{"k":"L","c":["1B"],"t":[66],"u":"音楽","l":"1B","g":1,"su":{"66":"音楽"}},"L660":{"k":"L","c":["1C"],"t":[66],"u":"音楽","l":"1C","g":1,"su":{"66":"音楽"}},"L661":{"k":"L","c":["1B"],"t":[68],"u":"家庭","l":"1B","g":1,"su":{"68":"家庭"}},"L662":{"k":"L","c":["1A"],"t":[68],"u":"家庭","l":"1A","g":1,"su":{"68":"家庭"}},"L663":{"k":"L","c":["1E"],"t":[68],"u":"家庭","l":"1E","g":1,"su":{"68":"家庭"}},"L664":{"k":"L","c":["1D"],"t":[68],"u":"家庭","l":"1D","g":1,"su":{"68":"家庭"}},"L665":{"k":"L","c":["1C"],"t":[68,73],"u":"技術","l":"1C","g":1,"su":{"68":"技術","73":"技術"}},"L666":{"k":"L","c":["1A"],"t":[68,73],"u":"技術","l":"1A","g":1,"su":{"68":"技術","73":"技術"}},"M19":{"k":"M","c":[],"t":[68,69,70],"u":"家庭科会議","l":"家科"},"L667":{"k":"L","c":["1C"],"t":[68],"u":"家庭","l":"1C","g":1,"su":{"68":"家庭"}},"L668":{"k":"L","c":["1F"],"t":[68],"u":"家庭","l":"1F","g":1,"su":{"68":"家庭"}},"L669":{"k":"L","c":["1F"],"t":[68,73],"u":"技術","l":"1F","g":1,"su":{"68":"技術","73":"技術"}},"L670":{"k":"L","c":["1B"],"t":[68,73],"u":"技術","l":"1B","g":1,"su":{"68":"技術","73":"技術"}},"L671":{"k":"L","c":["1E"],"t":[68,73],"u":"技術","l":"1E","g":1,"su":{"68":"技術","73":"技術"}},"L672":{"k":"L","c":["1D"],"t":[68,73],"u":"技術","l":"1D","g":1,"su":{"68":"技術","73":"技術"}},"L673":{"k":"L","c":["4E"],"t":[69,70],"u":"家庭基礎","l":"4E","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L674":{"k":"L","c":["4E"],"t":[69,70],"u":"家庭基礎","l":"4E","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L675":{"k":"L","c":["2A"],"t":[69],"u":"家庭","l":"2A","g":2,"su":{"69":"家庭"}},"L676":{"k":"L","c":["2A"],"t":[69],"u":"家庭","l":"2A","g":2,"su":{"69":"家庭"}},"L677":{"k":"L","c":["4C"],"t":[69,70],"u":"家庭基礎","l":"4C","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L678":{"k":"L","c":["4C"],"t":[69,70],"u":"家庭基礎","l":"4C","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L679":{"k":"L","c":["2B"],"t":[69],"u":"家庭","l":"2B","g":2,"su":{"69":"家庭"}},"L680":{"k":"L","c":["2B"],"t":[69],"u":"家庭","l":"2B","g":2,"su":{"69":"家庭"}},"L681":{"k":"L","c":["4D"],"t":[69,70],"u":"家庭基礎","l":"4D","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L682":{"k":"L","c":["4D"],"t":[69,70],"u":"家庭基礎","l":"4D","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L684":{"k":"L","c":["4A"],"t":[69,70],"u":"家庭基礎","l":"4A","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L685":{"k":"L","c":["4A"],"t":[69,70],"u":"家庭基礎","l":"4A","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L686":{"k":"L","c":["4B"],"t":[69,70],"u":"家庭基礎","l":"4B","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L687":{"k":"L","c":["4B"],"t":[69,70],"u":"家庭基礎","l":"4B","g":4,"su":{"69":"家庭基礎","70":"家庭基礎"}},"L688":{"k":"L","c":["3B"],"t":[70],"u":"家庭","l":"3B","g":3,"su":{"70":"家庭"}},"L689":{"k":"L","c":["3C"],"t":[70],"u":"家庭","l":"3C","g":3,"su":{"70":"家庭"}},"L690":{"k":"L","c":["3D"],"t":[70],"u":"家庭","l":"3D","g":3,"su":{"70":"家庭"}},"L691":{"k":"L","c":["3A"],"t":[70],"u":"家庭","l":"3A","g":3,"su":{"70":"家庭"}},"L692":{"k":"L","c":["2C"],"t":[71],"u":"家庭","l":"2C","g":2,"su":{"71":"家庭"}},"L693":{"k":"L","c":["2C"],"t":[71],"u":"家庭","l":"2C","g":2,"su":{"71":"家庭"}},"L694":{"k":"L","c":["3E"],"t":[71],"u":"家庭","l":"3E","g":3,"su":{"71":"家庭"}},"L695":{"k":"L","c":["2E"],"t":[71],"u":"家庭","l":"2E","g":2,"su":{"71":"家庭"}},"L696":{"k":"L","c":["2E"],"t":[71],"u":"家庭","l":"2E","g":2,"su":{"71":"家庭"}},"L697":{"k":"L","c":["2D"],"t":[71],"u":"家庭","l":"2D","g":2,"su":{"71":"家庭"}},"L698":{"k":"L","c":["2D"],"t":[71],"u":"家庭","l":"2D","g":2,"su":{"71":"家庭"}},"L699":{"k":"L","c":["2F"],"t":[71],"u":"家庭","l":"2F","g":2,"su":{"71":"家庭"}},"L700":{"k":"L","c":["2F"],"t":[71],"u":"家庭","l":"2F","g":2,"su":{"71":"家庭"}},"L701":{"k":"L","c":["5A"],"t":[72],"u":"情報Ⅰ","l":"5A","g":5,"su":{"72":"情報Ⅰ"}},"L702":{"k":"L","c":["5D"],"t":[72],"u":"情報Ⅰ","l":"5D","g":5,"su":{"72":"情報Ⅰ"}},"L703":{"k":"L","c":["5B"],"t":[72],"u":"情報Ⅰ","l":"5B","g":5,"su":{"72":"情報Ⅰ"}},"L704":{"k":"L","c":["5E"],"t":[72],"u":"情報Ⅰ","l":"5E","g":5,"su":{"72":"情報Ⅰ"}},"L705":{"k":"L","c":["5C"],"t":[72],"u":"情報Ⅰ","l":"5C","g":5,"su":{"72":"情報Ⅰ"}},"L706":{"k":"L","c":["5A"],"t":[72],"u":"情報Ⅰ","l":"5A","g":5,"su":{"72":"情報Ⅰ"}},"L707":{"k":"L","c":["5E"],"t":[72],"u":"情報Ⅰ","l":"5E","g":5,"su":{"72":"情報Ⅰ"}},"L708":{"k":"L","c":["5D"],"t":[72],"u":"情報Ⅰ","l":"5D","g":5,"su":{"72":"情報Ⅰ"}},"L709":{"k":"L","c":["5C"],"t":[72],"u":"情報Ⅰ","l":"5C","g":5,"su":{"72":"情報Ⅰ"}},"L710":{"k":"L","c":["5B"],"t":[72],"u":"情報Ⅰ","l":"5B","g":5,"su":{"72":"情報Ⅰ"}},"L711":{"k":"L","c":["4A","4B"],"t":[74,85,96],"u":"英語コミュニケーションⅠ","l":"4AB","g":4,"su":{"74":"英語コミュニケーションⅠ","85":"英語コミュニケーションⅠ","96":"英語コミュニケーションⅠ"}},"L712":{"k":"L","c":["5D"],"t":[74],"u":"英語表現演習Ⅰ","l":"5D","g":5,"su":{"74":"英語表現演習Ⅰ"}},"L713":{"k":"L","c":["3A","3B"],"t":[74,79,86,97],"u":"英語","l":"3AB","g":3,"su":{"74":"英語","79":"英語","86":"英語","97":"英語"}},"L714":{"k":"L","c":["4C","4D","4E"],"t":[74,78,85,93],"u":"論理・表現I","l":"4CDE","g":4,"su":{"74":"論理・表現I","78":"論理・表現I","85":"論理・表現I","93":"論理・表現I"}},"L715":{"k":"L","c":["4C","4D","4E"],"t":[74,78,85,93],"u":"論理・表現I","l":"4CDE","g":4,"su":{"74":"論理・表現I","78":"論理・表現I","85":"論理・表現I","93":"論理・表現I"}},"L716":{"k":"L","c":["4C","4D","4E"],"t":[74,80,85,96],"u":"英語コミュニケーションⅠ","l":"4CDE","g":4,"su":{"74":"英語コミュニケーションⅠ","80":"英語コミュニケーションⅠ","85":"英語コミュニケーションⅠ","96":"英語コミュニケーションⅠ"}},"L717":{"k":"L","c":["3A","3B"],"t":[74,79,86,97],"u":"英語","l":"3AB","g":3,"su":{"74":"英語","79":"英語","86":"英語","97":"英語"}},"L718":{"k":"L","c":["4C","4D","4E"],"t":[74,78,85,93],"u":"論理・表現I","l":"4CDE","g":4,"su":{"74":"論理・表現I","78":"論理・表現I","85":"論理・表現I","93":"論理・表現I"}},"L719":{"k":"L","c":["3A","3B"],"t":[74,79,86,97],"u":"英語","l":"3AB","g":3,"su":{"74":"英語","79":"英語","86":"英語","97":"英語"}},"L720":{"k":"L","c":["3A","3B"],"t":[74,79,86,97],"u":"英語","l":"3AB","g":3,"su":{"74":"英語","79":"英語","86":"英語","97":"英語"}},"L721":{"k":"L","c":["4C","4D","4E"],"t":[74,80,85,96],"u":"英語コミュニケーションⅠ","l":"4CDE","g":4,"su":{"74":"英語コミュニケーションⅠ","80":"英語コミュニケーションⅠ","85":"英語コミュニケーションⅠ","96":"英語コミュニケーションⅠ"}},"L722":{"k":"L","c":["4A","4B"],"t":[74,85,96],"u":"英語コミュニケーションⅠ","l":"4AB","g":4,"su":{"74":"英語コミュニケーションⅠ","85":"英語コミュニケーションⅠ","96":"英語コミュニケーションⅠ"}},"L723":{"k":"L","c":["5D"],"t":[74],"u":"英語表現演習Ⅰ","l":"5D","g":5,"su":{"74":"英語表現演習Ⅰ"}},"M20":{"k":"M","c":[],"t":[74,75,76,77,78,79,80,81,82,83,84,85,86,87],"u":"英語科会議","l":"英科"},"M21":{"k":"M","c":[],"t":[74,77],"u":"留学生HR","l":"留HR"},"L724":{"k":"L","c":["2D"],"t":[75],"u":"英語","l":"2D","g":2,"su":{"75":"英語"}},"L725":{"k":"L","c":["5A","5B"],"t":[75,83,90],"u":"英語コミュニケーションⅡ","l":"5AB","g":5,"su":{"75":"英語コミュニケーションⅡ","83":"英語コミュニケーションⅡ","90":"英語コミュニケーションⅡ"}},"L726":{"k":"L","c":["5C","5D","5E"],"t":[75,76,83,90],"u":"英語コミュニケーションⅡ","l":"5CDE","g":5,"su":{"75":"英語コミュニケーションⅡ","76":"英語コミュニケーションⅡ","83":"英語コミュニケーションⅡ","90":"英語コミュニケーションⅡ"}},"L727":{"k":"L","c":["5C","5D","5E"],"t":[75,76,83,90],"u":"英語コミュニケーションⅡ","l":"5CDE","g":5,"su":{"75":"英語コミュニケーションⅡ","76":"英語コミュニケーションⅡ","83":"英語コミュニケーションⅡ","90":"英語コミュニケーションⅡ"}},"L728":{"k":"L","c":["1D"],"t":[75],"u":"英語演習","l":"1D","g":1,"su":{"75":"英語演習"}},"L729":{"k":"L","c":["5A","5B"],"t":[75,83,90],"u":"英語コミュニケーションⅡ","l":"5AB","g":5,"su":{"75":"英語コミュニケーションⅡ","83":"英語コミュニケーションⅡ","90":"英語コミュニケーションⅡ"}},"L730":{"k":"L","c":["5C","5D","5E"],"t":[75,76,83,90],"u":"英語コミュニケーションⅡ","l":"5CDE","g":5,"su":{"75":"英語コミュニケーションⅡ","76":"英語コミュニケーションⅡ","83":"英語コミュニケーションⅡ","90":"英語コミュニケーションⅡ"}},"L731":{"k":"L","c":["5A","5B"],"t":[75,83,90],"u":"英語コミュニケーションⅡ","l":"5AB","g":5,"su":{"75":"英語コミュニケーションⅡ","83":"英語コミュニケーションⅡ","90":"英語コミュニケーションⅡ"}},"L732":{"k":"L","c":["5C","5D","5E"],"t":[75,76,83,90],"u":"英語コミュニケーションⅡ","l":"5CDE","g":5,"su":{"75":"英語コミュニケーションⅡ","76":"英語コミュニケーションⅡ","83":"英語コミュニケーションⅡ","90":"英語コミュニケーションⅡ"}},"L733":{"k":"L","c":["2D"],"t":[75],"u":"英語","l":"2D","g":2,"su":{"75":"英語"}},"L734":{"k":"L","c":["2D"],"t":[75],"u":"英語","l":"2D","g":2,"su":{"75":"英語"}},"L735":{"k":"L","c":["1B"],"t":[75,100,101],"u":"英会話","l":"1B","g":1,"su":{"75":"英会話","100":"英会話","101":"英会話"}},"L736":{"k":"L","c":["1D"],"t":[75],"u":"英語演習","l":"1D","g":1,"su":{"75":"英語演習"}},"L737":{"k":"L","c":["5A","5B"],"t":[75,83,90],"u":"英語コミュニケーションⅡ","l":"5AB","g":5,"su":{"75":"英語コミュニケーションⅡ","83":"英語コミュニケーションⅡ","90":"英語コミュニケーションⅡ"}},"L738":{"k":"L","c":["2D"],"t":[75],"u":"英語","l":"2D","g":2,"su":{"75":"英語"}},"L739":{"k":"L","c":["5E"],"t":[76,97],"u":"英語表現演習Ⅱ","l":"5E","g":5,"su":{"76":"英語表現演習Ⅱ","97":"英語表現演習Ⅱ"}},"L740":{"k":"L","c":["5C","5D","5E"],"t":[76,79,83,93],"u":"論理・表現Ⅱ","l":"5CDE","g":5,"su":{"76":"論理・表現Ⅱ","79":"論理・表現Ⅱ","83":"論理・表現Ⅱ","93":"論理・表現Ⅱ"}},"L741":{"k":"L","c":["5C","5D","5E"],"t":[76,79,83,93],"u":"論理・表現Ⅱ","l":"5CDE","g":5,"su":{"76":"論理・表現Ⅱ","79":"論理・表現Ⅱ","83":"論理・表現Ⅱ","93":"論理・表現Ⅱ"}},"L742":{"k":"L","c":["5A","5B"],"t":[76,79,83],"u":"論理・表現Ⅱ","l":"5AB","g":5,"su":{"76":"論理・表現Ⅱ","79":"論理・表現Ⅱ","83":"論理・表現Ⅱ"}},"L743":{"k":"L","c":["5E"],"t":[76,97],"u":"英語表現演習Ⅱ","l":"5E","g":5,"su":{"76":"英語表現演習Ⅱ","97":"英語表現演習Ⅱ"}},"L744":{"k":"L","c":["5A","5B"],"t":[76,79,83],"u":"論理・表現Ⅱ","l":"5AB","g":5,"su":{"76":"論理・表現Ⅱ","79":"論理・表現Ⅱ","83":"論理・表現Ⅱ"}},"L745":{"k":"L","c":["4E"],"t":[77],"u":"英語コミュニケーションⅠ","l":"4E","g":4,"su":{"77":"英語コミュニケーションⅠ"}},"L746":{"k":"L","c":["2E"],"t":[77,94,98],"u":"英会話","l":"2E","g":2,"su":{"77":"英会話","94":"英会話","98":"英会話"}},"L747":{"k":"L","c":["4D"],"t":[77],"u":"英語コミュニケーションⅠ","l":"4D","g":4,"su":{"77":"英語コミュニケーションⅠ"}},"L748":{"k":"L","c":["4A"],"t":[77],"u":"英語コミュニケーションⅠ","l":"4A","g":4,"su":{"77":"英語コミュニケーションⅠ"}},"L749":{"k":"L","c":["2F"],"t":[77,95,98],"u":"英会話","l":"2F","g":2,"su":{"77":"英会話","95":"英会話","98":"英会話"}},"L750":{"k":"L","c":["2A"],"t":[77,95,97],"u":"英会話","l":"2A","g":2,"su":{"77":"英会話","95":"英会話","97":"英会話"}},"L751":{"k":"L","c":["2D"],"t":[77,95,98],"u":"英会話","l":"2D","g":2,"su":{"77":"英会話","95":"英会話","98":"英会話"}},"L752":{"k":"L","c":["4C"],"t":[77],"u":"英語コミュニケーションⅠ","l":"4C","g":4,"su":{"77":"英語コミュニケーションⅠ"}},"L753":{"k":"L","c":["4B"],"t":[77],"u":"英語コミュニケーションⅠ","l":"4B","g":4,"su":{"77":"英語コミュニケーションⅠ"}},"L754":{"k":"L","c":["5D"],"t":[77,95],"u":"英語表現演習Ⅱ","l":"5D","g":5,"su":{"77":"英語表現演習Ⅱ","95":"英語表現演習Ⅱ"}},"L755":{"k":"L","c":["5D"],"t":[77,95],"u":"英語表現演習Ⅱ","l":"5D","g":5,"su":{"77":"英語表現演習Ⅱ","95":"英語表現演習Ⅱ"}},"L756":{"k":"L","c":["3C"],"t":[78],"u":"英語","l":"3C","g":3,"su":{"78":"英語"}},"L757":{"k":"L","c":["3A","3B"],"t":[78,85,92],"u":"英語演習","l":"3AB","g":3,"su":{"78":"英語演習","85":"英語演習","92":"英語演習"}},"L758":{"k":"L","c":["4A","4B"],"t":[78,85,93],"u":"論理・表現I","l":"4AB","g":4,"su":{"78":"論理・表現I","85":"論理・表現I","93":"論理・表現I"}},"L759":{"k":"L","c":["3A","3B"],"t":[78,85,92],"u":"英語演習","l":"3AB","g":3,"su":{"78":"英語演習","85":"英語演習","92":"英語演習"}},"L760":{"k":"L","c":["3C","3D","3E"],"t":[78,85,89,92],"u":"英語演習","l":"3CDE","g":3,"su":{"78":"英語演習","85":"英語演習","89":"英語演習","92":"英語演習"}},"L761":{"k":"L","c":["4A","4B"],"t":[78,85,93],"u":"論理・表現I","l":"4AB","g":4,"su":{"78":"論理・表現I","85":"論理・表現I","93":"論理・表現I"}},"L762":{"k":"L","c":["3C"],"t":[78],"u":"英語","l":"3C","g":3,"su":{"78":"英語"}},"L763":{"k":"L","c":["3C","3D","3E"],"t":[78,85,89,92],"u":"英語演習","l":"3CDE","g":3,"su":{"78":"英語演習","85":"英語演習","89":"英語演習","92":"英語演習"}},"L764":{"k":"L","c":["4A","4B"],"t":[78,85,93],"u":"論理・表現I","l":"4AB","g":4,"su":{"78":"論理・表現I","85":"論理・表現I","93":"論理・表現I"}},"L767":{"k":"L","c":["3C"],"t":[78],"u":"英語","l":"3C","g":3,"su":{"78":"英語"}},"L768":{"k":"L","c":["3C"],"t":[78],"u":"英語","l":"3C","g":3,"su":{"78":"英語"}},"L769":{"k":"L","c":["2B"],"t":[79],"u":"英語演習","l":"2B","g":2,"su":{"79":"英語演習"}},"L770":{"k":"L","c":["2F"],"t":[79],"u":"英語","l":"2F","g":2,"su":{"79":"英語"}},"L771":{"k":"L","c":["2F"],"t":[79],"u":"英語","l":"2F","g":2,"su":{"79":"英語"}},"L773":{"k":"L","c":["2F"],"t":[79],"u":"英語","l":"2F","g":2,"su":{"79":"英語"}},"L774":{"k":"L","c":["2B"],"t":[79],"u":"英語演習","l":"2B","g":2,"su":{"79":"英語演習"}},"L775":{"k":"L","c":["2F"],"t":[79],"u":"英語","l":"2F","g":2,"su":{"79":"英語"}},"L776":{"k":"L","c":["1E"],"t":[80],"u":"英語演習","l":"1E","g":1,"su":{"80":"英語演習"}},"L777":{"k":"L","c":["1F"],"t":[80],"u":"英語演習","l":"1F","g":1,"su":{"80":"英語演習"}},"L778":{"k":"L","c":["1F"],"t":[80],"u":"英語演習","l":"1F","g":1,"su":{"80":"英語演習"}},"L779":{"k":"L","c":["1E"],"t":[80],"u":"英語演習","l":"1E","g":1,"su":{"80":"英語演習"}},"L780":{"k":"L","c":["3D"],"t":[82,97,98],"u":"英会話","l":"3D","g":3,"su":{"82":"英会話","97":"英会話","98":"英会話"}},"L781":{"k":"L","c":["3E"],"t":[82,97,98],"u":"英会話","l":"3E","g":3,"su":{"82":"英会話","97":"英会話","98":"英会話"}},"L783":{"k":"L","c":["5C"],"t":[83],"u":"英語表現演習Ⅰ","l":"5C","g":5,"su":{"83":"英語表現演習Ⅰ"}},"L784":{"k":"L","c":["5C"],"t":[83],"u":"英語表現演習Ⅰ","l":"5C","g":5,"su":{"83":"英語表現演習Ⅰ"}},"L785":{"k":"L","c":["2B"],"t":[84,97,98],"u":"英会話","l":"2B","g":2,"su":{"84":"英会話","97":"英会話","98":"英会話"}},"L786":{"k":"L","c":["2A","2B"],"t":[84,86,89,98],"u":"英語","l":"2AB","g":2,"su":{"84":"英語","86":"英語","89":"英語","98":"英語"}},"L787":{"k":"L","c":["2C"],"t":[84],"u":"英語","l":"2C","g":2,"su":{"84":"英語"}},"L788":{"k":"L","c":["2A","2B"],"t":[84,86,89,98],"u":"英語","l":"2AB","g":2,"su":{"84":"英語","86":"英語","89":"英語","98":"英語"}},"L789":{"k":"L","c":["2C"],"t":[84],"u":"英語","l":"2C","g":2,"su":{"84":"英語"}},"L791":{"k":"L","c":["2C"],"t":[84],"u":"英語","l":"2C","g":2,"su":{"84":"英語"}},"L792":{"k":"L","c":["2A","2B"],"t":[84,86,89,98],"u":"英語","l":"2AB","g":2,"su":{"84":"英語","86":"英語","89":"英語","98":"英語"}},"L793":{"k":"L","c":["2A","2B"],"t":[84,86,89,98],"u":"英語","l":"2AB","g":2,"su":{"84":"英語","86":"英語","89":"英語","98":"英語"}},"L794":{"k":"L","c":["2C"],"t":[84],"u":"英語","l":"2C","g":2,"su":{"84":"英語"}},"L795":{"k":"L","c":["3A"],"t":[85,97,98],"u":"英会話","l":"3A","g":3,"su":{"85":"英会話","97":"英会話","98":"英会話"}},"L796":{"k":"L","c":["3C"],"t":[85,97,98],"u":"英会話","l":"3C","g":3,"su":{"85":"英会話","97":"英会話","98":"英会話"}},"L797":{"k":"L","c":["3E"],"t":[86],"u":"英語","l":"3E","g":3,"su":{"86":"英語"}},"L798":{"k":"L","c":["3E"],"t":[86],"u":"英語","l":"3E","g":3,"su":{"86":"英語"}},"L799":{"k":"L","c":["3B"],"t":[86,97,98],"u":"英会話","l":"3B","g":3,"su":{"86":"英会話","97":"英会話","98":"英会話"}},"L800":{"k":"L","c":["3E"],"t":[86],"u":"英語","l":"3E","g":3,"su":{"86":"英語"}},"L801":{"k":"L","c":["3E"],"t":[86],"u":"英語","l":"3E","g":3,"su":{"86":"英語"}},"L802":{"k":"L","c":["1B"],"t":[87,99],"u":"英語","l":"1B","g":1,"su":{"87":"英語","99":"英語"}},"L803":{"k":"L","c":["1C"],"t":[87,99],"u":"英語","l":"1C","g":1,"su":{"87":"英語","99":"英語"}},"L804":{"k":"L","c":["1A","1D"],"t":[87,89,94,99,100,101],"u":"英語","l":"1AD","g":1,"su":{"87":"英語","89":"英語","94":"英語","99":"英語","100":"英語","101":"英語"}},"L805":{"k":"L","c":["1B"],"t":[87,99],"u":"英語","l":"1B","g":1,"su":{"87":"英語","99":"英語"}},"L806":{"k":"L","c":["1C"],"t":[87,99],"u":"英語","l":"1C","g":1,"su":{"87":"英語","99":"英語"}},"L807":{"k":"L","c":["1C"],"t":[87,99],"u":"英語","l":"1C","g":1,"su":{"87":"英語","99":"英語"}},"L808":{"k":"L","c":["1B"],"t":[87,99],"u":"英語","l":"1B","g":1,"su":{"87":"英語","99":"英語"}},"L809":{"k":"L","c":["1A","1D"],"t":[87,89,94,99,100,101],"u":"英語","l":"1AD","g":1,"su":{"87":"英語","89":"英語","94":"英語","99":"英語","100":"英語","101":"英語"}},"L810":{"k":"L","c":["1A","1D"],"t":[87,89,94,99,100,101],"u":"英語","l":"1AD","g":1,"su":{"87":"英語","89":"英語","94":"英語","99":"英語","100":"英語","101":"英語"}},"L811":{"k":"L","c":["1A","1D"],"t":[87,89,94,99,100,101],"u":"英語","l":"1AD","g":1,"su":{"87":"英語","89":"英語","94":"英語","99":"英語","100":"英語","101":"英語"}},"L812":{"k":"L","c":["1B"],"t":[87,99],"u":"英語","l":"1B","g":1,"su":{"87":"英語","99":"英語"}},"L813":{"k":"L","c":["1C"],"t":[87,99],"u":"英語","l":"1C","g":1,"su":{"87":"英語","99":"英語"}},"L814":{"k":"L","c":["2E"],"t":[89],"u":"英語","l":"2E","g":2,"su":{"89":"英語"}},"L815":{"k":"L","c":["2E"],"t":[89],"u":"英語","l":"2E","g":2,"su":{"89":"英語"}},"L816":{"k":"L","c":["2E"],"t":[89],"u":"英語","l":"2E","g":2,"su":{"89":"英語"}},"L817":{"k":"L","c":["1A"],"t":[89,100,101],"u":"英会話","l":"1A","g":1,"su":{"89":"英会話","100":"英会話","101":"英会話"}},"L818":{"k":"L","c":["2E"],"t":[89],"u":"英語","l":"2E","g":2,"su":{"89":"英語"}},"L819":{"k":"L","c":["1C"],"t":[90,100,101],"u":"英会話","l":"1C","g":1,"su":{"90":"英会話","100":"英会話","101":"英会話"}},"L820":{"k":"L","c":["1C"],"t":[91],"u":"英語演習","l":"1C","g":1,"su":{"91":"英語演習"}},"L821":{"k":"L","c":["1B"],"t":[91],"u":"英語演習","l":"1B","g":1,"su":{"91":"英語演習"}},"L822":{"k":"L","c":["1D"],"t":[91,100,101],"u":"英会話","l":"1D","g":1,"su":{"91":"英会話","100":"英会話","101":"英会話"}},"L823":{"k":"L","c":["1A"],"t":[91],"u":"英語演習","l":"1A","g":1,"su":{"91":"英語演習"}},"L824":{"k":"L","c":["2F"],"t":[91],"u":"英語演習","l":"2F","g":2,"su":{"91":"英語演習"}},"L825":{"k":"L","c":["1A"],"t":[91],"u":"英語演習","l":"1A","g":1,"su":{"91":"英語演習"}},"L826":{"k":"L","c":["1C"],"t":[91],"u":"英語演習","l":"1C","g":1,"su":{"91":"英語演習"}},"L827":{"k":"L","c":["1E"],"t":[91,99,100],"u":"英会話","l":"1E","g":1,"su":{"91":"英会話","99":"英会話","100":"英会話"}},"L828":{"k":"L","c":["1B"],"t":[91],"u":"英語演習","l":"1B","g":1,"su":{"91":"英語演習"}},"L829":{"k":"L","c":["2F"],"t":[91],"u":"英語演習","l":"2F","g":2,"su":{"91":"英語演習"}},"L830":{"k":"L","c":["1F"],"t":[92,101],"u":"英語","l":"1F","g":1,"su":{"92":"英語","101":"英語"}},"L831":{"k":"L","c":["3D"],"t":[92],"u":"英語","l":"3D","g":3,"su":{"92":"英語"}},"L832":{"k":"L","c":["3D"],"t":[92],"u":"英語","l":"3D","g":3,"su":{"92":"英語"}},"L833":{"k":"L","c":["1F"],"t":[92,101],"u":"英語","l":"1F","g":1,"su":{"92":"英語","101":"英語"}},"L834":{"k":"L","c":["3D"],"t":[92],"u":"英語","l":"3D","g":3,"su":{"92":"英語"}},"L835":{"k":"L","c":["1F"],"t":[92,101],"u":"英語","l":"1F","g":1,"su":{"92":"英語","101":"英語"}},"L836":{"k":"L","c":["1F"],"t":[92,101],"u":"英語","l":"1F","g":1,"su":{"92":"英語","101":"英語"}},"L837":{"k":"L","c":["3D"],"t":[92],"u":"英語","l":"3D","g":3,"su":{"92":"英語"}},"L838":{"k":"L","c":["2A"],"t":[93],"u":"英語演習","l":"2A","g":2,"su":{"93":"英語演習"}},"L839":{"k":"L","c":["2D"],"t":[93],"u":"英語演習","l":"2D","g":2,"su":{"93":"英語演習"}},"L840":{"k":"L","c":["2A"],"t":[93],"u":"英語演習","l":"2A","g":2,"su":{"93":"英語演習"}},"L841":{"k":"L","c":["2D"],"t":[93],"u":"英語演習","l":"2D","g":2,"su":{"93":"英語演習"}},"L842":{"k":"L","c":["1E"],"t":[94,100],"u":"英語","l":"1E","g":1,"su":{"94":"英語","100":"英語"}},"L843":{"k":"L","c":["1E"],"t":[94,100],"u":"英語","l":"1E","g":1,"su":{"94":"英語","100":"英語"}},"L844":{"k":"L","c":["1E"],"t":[94,100],"u":"英語","l":"1E","g":1,"su":{"94":"英語","100":"英語"}},"L845":{"k":"L","c":["1E"],"t":[94,100],"u":"英語","l":"1E","g":1,"su":{"94":"英語","100":"英語"}},"L846":{"k":"L","c":["2C"],"t":[95],"u":"英語演習","l":"2C","g":2,"su":{"95":"英語演習"}},"L847":{"k":"L","c":["2E"],"t":[95],"u":"英語演習","l":"2E","g":2,"su":{"95":"英語演習"}},"L848":{"k":"L","c":["2E"],"t":[95],"u":"英語演習","l":"2E","g":2,"su":{"95":"英語演習"}},"L849":{"k":"L","c":["2C"],"t":[95],"u":"英語演習","l":"2C","g":2,"su":{"95":"英語演習"}},"L850":{"k":"L","c":["5E"],"t":[96],"u":"英語表現演習Ⅰ","l":"5E","g":5,"su":{"96":"英語表現演習Ⅰ"}},"L851":{"k":"L","c":["1F"],"t":[96,100,101],"u":"英会話","l":"1F","g":1,"su":{"96":"英会話","100":"英会話","101":"英会話"}},"L852":{"k":"L","c":["5E"],"t":[96],"u":"英語表現演習Ⅰ","l":"5E","g":5,"su":{"96":"英語表現演習Ⅰ"}},"L853":{"k":"L","c":["2C"],"t":[96,97,98],"u":"英会話","l":"2C","g":2,"su":{"96":"英会話","97":"英会話","98":"英会話"}},"G1":{"k":"L","c":["3A","3B","3C","3D","3E"],"t":[6,11,20,37,49,53,58,65,78,86],"u":"道徳","l":"3年道徳","g":3,"grade":1,"su":{"11":"道徳","37":"道徳","58":"道徳","65":"道徳","78":"道徳","6":"道徳","20":"道徳","49":"道徳","53":"道徳","86":"道徳"}},"G2":{"k":"L","c":["3A","3B","3C","3D","3E"],"t":[6,11,20,37,49,53,58,65,78,86],"u":"総合","l":"3年総合","g":3,"grade":1,"su":{"11":"総合","37":"総合","58":"総合","65":"総合","78":"総合","6":"総合","20":"総合","49":"総合","53":"総合","86":"総合"}},"G3":{"k":"L","c":["5A","5B","5C","5D","5E"],"t":[9,15,19,27,39,50,51,59,76,83],"u":"総合","l":"5年総合","g":5,"grade":1,"su":{"15":"総合","19":"総合","39":"総合","51":"総合","83":"総合","9":"総合","27":"総合","50":"総合","59":"総合","76":"総合"}},"G4":{"k":"L","c":["4A","4B","4C","4D","4E"],"t":[5,13,22,26,33,35,54,69,70,74,85],"u":"総合","l":"4年総合","g":4,"grade":1,"su":{"5":"総合","26":"総合","33":"総合","54":"総合","69":"総合","13":"総合","22":"総合","35":"総合","70":"総合","74":"総合","85":"総合"}},"G5":{"k":"L","c":["2A","2B","2C","2D","2E","2F"],"t":[10,23,32,38,46,57,64,66,77,79,84],"u":"総合","l":"2年総合","g":2,"grade":1,"su":{"10":"総合","23":"総合","38":"総合","66":"総合","79":"総合","84":"総合","32":"総合","46":"総合","57":"総合","64":"総合","77":"総合"}},"G6":{"k":"L","c":["1A","1B","1C","1D","1E","1F"],"t":[14,24,25,28,40,45,52,68,75,80,87],"u":"総合","l":"1年総合","g":1,"grade":1,"su":{"14":"総合","24":"総合","25":"総合","28":"総合","45":"総合","52":"総合","40":"総合","68":"総合","75":"総合","80":"総合","87":"総合"}}},"B":[[[],[],[],[],["M1"],["M2"],[],["※"],["※"],["※"],[],[],[],["M3"],["M4"],["M5"],[],[],[],[],[],[],[],[],[],["M6"],[],[],[],[],["M7"],["※"],["※"],["※"]],[[],[],[],[],["M1"],["M2"],[],[],["※"],["※"],["M8"],[],[],["M3"],["M4"],["M5"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],["M7"],[],["※"],["※"]],[[],[],[],[],["M1"],["M2"],[],[],[],[],[],[],[],["M3"],["M4"],["M5"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],["M7"],[],[],[]],[[],[],[],[],["M1"],["M2"],[],[],[],[],[],[],[],["M3"],["M4"],["M5"],[],[],["※"],["※"],["※"],["※"],["※"],[],[],["M6"],[],[],[],[],["M7"],[],[],[]],[[],[],[],[],["M1"],["M2"],[],[],[],[],[],[],[],[],["M4"],["M5"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],["M7"],[],[],[]],[["L1"],["S"],["L2"],["L3"],["M9"],[],[],["S"],["L4"],[],[],[],[],["M3"],["L5"],["L6"],[],["G4"],["L8"],[],[],["L9"],[],["L10"],["研"],["研"],["研"],["研"],["研"],["研"],["L11"],["L12"],["M10"],["L13"]],[["＊"],["L14"],["S"],[],["M9"],[],["研"],["研"],["研"],["研"],["研"],["研"],["L15"],["＊"],[],[],["G1"],["G2"],["S"],[],["L16"],[],["L17"],["L18"],["＊"],[],["L19"],["L20"],["L21"],["L22"],["L23"],["L24"],["M10"],["L25"]],[["＊"],["L26"],["＊"],["＊"],["M9"],[],["＊"],[],[],[],[],["S"],["L27"],["＊"],["＊"],["＊"],[],["＊"],["研"],["研"],["研"],["研"],["研"],["研"],["＊"],[],[],["＊"],["＊"],["＊"],[],["L28"],["M10"],[]],[[],[],["S"],[],["M9"],[],[],["S"],[],[],[],[],[],[],[],[],["S"],[],[],[],[],["S"],[],[],["研"],["研"],["研"],["研"],["研"],["研"],[],[],["M10"],["S"]],[["L29"],["L26"],["L30"],["L31"],["M9"],[],["研"],["研"],["研"],["研"],["研"],["研"],["L27"],["L32"],[],[],["L33"],["G3"],[],["L34"],["S"],[],["L35"],["L36"],["L37"],[],[],["S"],["L38"],["L39"],["L40"],["L28"],["M10"],[]],[["L41"],[],["S"],[],["M9"],[],["L42"],["L43"],[],[],["L44"],["S"],["L45"],["L46"],["L47"],["L48"],[],["G5"],["L50"],["L51"],[],["L52"],["S"],["L53"],["研"],["研"],["研"],["研"],["研"],["研"],["L54"],["L55"],["M10"],[]],[[],["L56"],["L57"],[],["M9"],["L58"],["L59"],["S"],[],["L60"],[],[],[],["L61"],["L62"],["L63"],["G1"],["G2"],["研"],["研"],["研"],["研"],["研"],["研"],["L66"],["L67"],["S"],["M11"],[],["L68"],["L69"],["L70"],["M10"],["L71"]],[["＊"],["＊"],[],["S"],["M9"],[],["研"],["研"],["研"],["研"],["研"],["研"],["＊"],["＊"],[],["＊"],["S"],["＊"],["＊"],["＊"],["S"],[],["L72"],[],["＊"],[],[],["＊"],["L73"],["＊"],["＊"],[],["M10"],["＊"]],[["L74"],["L75"],["S"],[],["M9"],["L76"],["L77"],[],[],[],["M8"],["＊"],["L78"],["S"],[],[],[],["G4"],["研"],["研"],["研"],["研"],["研"],["研"],["L79"],["L80"],["L81"],[],["L82"],["L83"],["L84"],["L85"],["M10"],["L86"]],[["L87"],["L88"],[],["L89"],["M9"],["L90"],["L91"],["L92"],["S"],[],[],["L93"],["S"],[],[],[],["L94"],["G6"],["研"],["研"],["研"],["研"],["研"],["研"],["L96"],["L97"],["L98"],["L99"],[],["L100"],["L101"],["L102"],["M10"],[]],[["L103"],["L26"],["＊"],[],["M9"],["L104"],["L105"],[],[],["＊"],[],[],["L27"],[],["S"],[],["L106"],["G3"],["研"],["研"],["研"],["研"],["研"],["研"],["L108"],["S"],["L109"],["＊"],["L110"],[],["＊"],["L28"],["M10"],["L111"]],[[],["L26"],["L112"],["L113"],["※"],["※"],["L114"],["L115"],["S"],["L116"],["※"],["※"],["L27"],["L117"],["L118"],["L119"],["※"],["※"],["L120"],["L121"],["S"],[],["L122"],["L123"],["※"],["※"],["※"],["※"],["※"],["※"],["S"],["L28"],["L124"],[]],[["＊"],[],["L125"],["L126"],[],["L127"],["L128"],["L129"],[],["L130"],[],[],[],["＊"],["L131"],[],[],["※"],["L132"],[],["L133"],[],[],[],["L134"],["L135"],["L136"],["L137"],[],[],["※"],["※"],["※"],["※"]],[["L138"],["L139"],["L140"],["L141"],[],[],[],["L142"],["L143"],["L144"],[],[],["L145"],["L146"],["L147"],[],[],["※"],["L148"],["L149"],["L150"],["L151"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"]],[["研"],["研"],["研"],["研"],["研"],["研"],["L152"],[],[],["S"],["L153"],["L154"],["S"],["M3"],[],["M12"],[],["G3"],[],["L156"],["S"],[],["L157"],["L158"],[],["L159"],[],["L160"],["M13"],["L161"],[],["L162"],["L163"],["L164"]],[["L165"],[],["L166"],[],[],["L167"],["研"],["研"],["研"],["研"],["研"],["研"],["L168"],[],[],["M12"],["G1"],["G2"],[],["L169"],[],[],["L170"],["L171"],["L172"],["L173"],[],["S"],["M13"],["L174"],[],["L175"],["L176"],[]],[["S"],[],[],[],["L177"],["＊"],["研"],["研"],["研"],["研"],["研"],["研"],["L178"],[],[],["M12"],["L179"],["＊"],["S"],["L180"],["L181"],["L182"],["L183"],[],[],["L184"],["L185"],["L186"],["M13"],["L187"],["L188"],["L189"],["L190"],[]],[["L191"],[],[],["＊"],["S"],[],["研"],["研"],["研"],["研"],["研"],["研"],[],[],[],["M12"],["※"],["G4"],["＊"],[],[],[],[],[],[],["＊"],["L192"],["＊"],["M13"],[],["M7"],["＊"],[],["＊"]],[["L193"],[],[],[],["L194"],["L195"],[],["S"],["L196"],["L197"],[],[],["L198"],["L199"],[],["M12"],["S"],["G5"],["研"],["研"],["研"],["研"],["研"],["研"],["L201"],["L202"],[],["L203"],["M13"],["L204"],["L205"],["S"],["L206"],[]],[["S"],[],[],["L207"],[],["L208"],["研"],["研"],["研"],["研"],["研"],["研"],["L209"],[],["L210"],["M12"],["L211"],["G6"],[],["L213"],["S"],["L214"],[],["L215"],["L216"],[],["L217"],["L218"],["M13"],[],["S"],["L219"],["L220"],[]],[["L221"],[],[],[],["S"],["L167"],["研"],["研"],["研"],["研"],["研"],["研"],[],["L222"],[],["M12"],["L223"],["G6"],[],[],["L225"],["L226"],["L170"],[],["L227"],[],["L228"],[],["M13"],["L174"],["L229"],[],["L176"],[]],[[],["＊"],["L230"],[],["L231"],["L232"],["S"],[],["＊"],[],["L233"],[],["＊"],[],[],["M12"],["L234"],["G4"],["研"],["研"],["研"],["研"],["研"],["研"],["L236"],[],[],["S"],["M13"],["L237"],["L238"],[],["＊"],[]],[["研"],["研"],["研"],["研"],["研"],["研"],[],[],["＊"],[],["S"],[],["＊"],["L239"],[],["M12"],["＊"],["G3"],["＊"],[],["＊"],[],["L240"],["S"],["S"],[],["＊"],[],["M13"],["L241"],["＊"],["＊"],["L242"],[]],[[],["L243"],["L244"],["L245"],["L246"],[],["研"],["研"],["研"],["研"],["研"],["研"],["L247"],["S"],["L248"],["M12"],[],["G6"],[],["L250"],["L251"],[],["S"],["L252"],["L253"],["M6"],[],["L254"],["M13"],["L255"],[],["L256"],["L257"],["S"]],[["※"],[],[],["L258"],["L259"],[],["L260"],["L261"],[],[],[],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["＊"],["L262"],["L263"],[],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["＊"],["L264"],["L265"]],[["※"],["L266"],["L267"],[],["L268"],["＊"],["※"],["L269"],["L270"],[],[],[],["※"],["L271"],[],["L272"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],[],["L273"],["L274"],["L275"],[],["※"],["※"],["※"],["※"]],[["研"],["研"],["研"],["研"],["研"],["研"],["＊"],[],["＊"],[],["M8"],["S"],["M14"],["M3"],["＊"],[],["＊"],["＊"],["＊"],["＊"],["＊"],["S"],[],[],["M15"],["＊"],[],["＊"],["＊"],["＊"],["＊"],[],["S"],[]],[["研"],["研"],["研"],["研"],["研"],["研"],["L276"],[],[],["S"],[],[],["M14"],["L277"],["S"],[],[],["G5"],["L278"],["L279"],[],["S"],[],[],["M15"],[],[],[],["L280"],["L281"],["L282"],[],["L283"],["L284"]],[["L285"],["L286"],[],["L287"],[],["L288"],["L289"],[],[],["L290"],["L291"],["L292"],["M14"],["S"],[],["L293"],[],["G4"],["研"],["研"],["研"],["研"],["研"],["研"],["M15"],["S"],[],["L295"],["L296"],["L297"],[],["L298"],["L299"],["L300"]],[["研"],["研"],["研"],["研"],["研"],["研"],["＊"],[],[],["S"],[],[],["M14"],["M3"],["＊"],["S"],[],["＊"],["＊"],[],["＊"],["＊"],["＊"],["＊"],["M15"],["M6"],["＊"],["＊"],[],["S"],["＊"],[],["＊"],[]],[["研"],["研"],["研"],["研"],["研"],["研"],["＊"],[],[],[],[],["L301"],["M14"],["L302"],[],["L303"],["S"],["G4"],["L304"],["L305"],["＊"],[],["L306"],[],["M15"],["＊"],["S"],[],["＊"],["＊"],["L307"],[],[],[]],[["L308"],[],["L309"],[],["M1"],["M2"],[],[],[],["L310"],["L311"],[],["M14"],["M3"],[],[],["※"],[],["研"],["研"],["研"],["研"],["研"],["研"],["M15"],["L312"],[],[],["L313"],["L314"],["M7"],[],["L315"],["L316"]],[["L317"],[],[],["L318"],["L319"],["S"],["研"],["研"],["研"],["研"],["研"],["研"],["M14"],[],["L320"],["L321"],["G1"],["G2"],[],["L324"],["L325"],["L326"],[],[],["M15"],["L327"],["L328"],[],["L329"],["S"],["L330"],["L331"],[],["L332"]],[["L333"],["L334"],["L335"],[],["S"],[],["研"],["研"],["研"],["研"],["研"],["研"],["M14"],[],["L336"],[],["L337"],["G5"],[],["L339"],["L340"],["L341"],["L342"],["L343"],["M15"],["M6"],[],[],["L344"],["L345"],["L346"],["L347"],["L348"],[]],[["L308"],["S"],[],[],["L349"],["L350"],["L351"],[],["L352"],["L353"],["L311"],[],["M14"],[],["S"],[],["L354"],["G3"],["研"],["研"],["研"],["研"],["研"],["研"],["M15"],["L312"],["L356"],["L357"],[],["L358"],["L359"],[],["L315"],["L360"]],[["L308"],["L361"],[],[],[],["L362"],["L363"],[],["L364"],["L365"],["L311"],[],["M14"],["S"],[],["L366"],[],["G6"],["研"],["研"],["研"],["研"],["研"],["研"],["M15"],["L312"],[],["L367"],["S"],["L368"],["L369"],["L370"],["L315"],["L371"]],[["L372"],["L373"],[],["L374"],["L375"],["L376"],[],["L377"],[],["L378"],["L379"],["L380"],["M14"],[],[],[],["S"],[],["研"],["研"],["研"],["研"],["研"],["研"],["M15"],["L381"],["L382"],["L383"],["L384"],[],[],[],[],["L385"]],[["L386"],["S"],["L387"],["L388"],[],[],["L389"],["L390"],[],[],["L391"],["L392"],["L393"],["L394"],["L395"],["S"],["※"],["※"],["L396"],["L397"],["L398"],["L399"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],[],[],["L400"],["L401"],["S"]],[[],[],[],["L402"],["L403"],["L404"],[],[],["L405"],["L406"],["L407"],["L408"],["※"],["※"],["※"],["※"],["※"],["※"],["L409"],[],["L410"],["L411"],["L412"],[],["L413"],["L414"],[],["L415"],["L416"],["L417"],[],[],["L418"],["L419"]],[[],[],[],[],[],[],[],[],[],[],[],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],[],[],[],[],[],[],["※"],["※"],["※"],[]],[["研"],["研"],["研"],["研"],["研"],["研"],["L420"],[],["L421"],["L422"],["L423"],["L424"],[],["M3"],["L425"],[],["L426"],["G6"],["L428"],[],["L429"],["S"],[],[],["S"],["L430"],[],[],[],["M16"],["L431"],["L432"],["M17"],["L433"]],[["S"],["＊"],[],[],["L434"],[],["※"],["L43"],["L196"],["L435"],[],[],["※"],["L436"],["L336"],["L437"],["※"],["G5"],["研"],["研"],["研"],["研"],["研"],["研"],["＊"],[],["＊"],[],[],["M16"],["M7"],["L438"],["M17"],["＊"]],[["研"],["研"],["研"],["研"],["研"],["研"],["S"],["＊"],[],[],["L439"],["L440"],["＊"],[],["S"],[],["L441"],["＊"],[],["S"],[],["＊"],["L442"],[],["＊"],["L443"],["L444"],[],["L445"],["M16"],["L446"],["＊"],["M17"],["＊"]],[[],["＊"],["＊"],[],["L447"],[],[],["S"],[],["＊"],[],["＊"],[],["＊"],[],[],[],["＊"],["研"],["研"],["研"],["研"],["研"],["研"],["＊"],["M6"],["＊"],[],["L448"],["M16"],["M7"],["＊"],["M17"],["＊"]],[["L449"],["＊"],[],["L450"],["L451"],["L452"],["L453"],[],[],["L454"],[],[],["L455"],["S"],[],[],["G1"],["G2"],["研"],["研"],["研"],["研"],["研"],["研"],["＊"],[],["＊"],["L456"],["S"],["M16"],["L457"],["L458"],["M17"],["＊"]],[["研"],["研"],["研"],["研"],["研"],["研"],["L459"],["L460"],[],[],["S"],["L461"],["L462"],[],[],["※"],["※"],["G3"],[],[],[],[],["L463"],["L464"],[],["M6"],[],["L465"],["L466"],["M16"],["M7"],["L467"],["M17"],["L468"]],[["L469"],["S"],["L470"],[],["L451"],[],[],["L471"],["L472"],["L454"],[],["L473"],["L455"],[],[],[],["L474"],["G3"],["研"],["研"],["研"],["研"],["研"],["研"],["L476"],["S"],[],["L477"],["L478"],["M16"],[],["L458"],["M17"],["L479"]],[["研"],["研"],["研"],["研"],["研"],["研"],[],["L480"],["L481"],[],[],["L482"],["L483"],["L484"],[],["L485"],["L486"],["G6"],["L488"],["L489"],["L490"],["L491"],[],["L492"],["S"],["L493"],["L494"],[],[],["M16"],[],["S"],["M17"],["L495"]],[["L496"],["L497"],[],[],["L498"],["L499"],[],[],[],[],["S"],["L500"],["L501"],[],[],["※"],["G1"],["G2"],["研"],["研"],["研"],["研"],["研"],["研"],["L502"],["L503"],[],[],[],["M16"],["M7"],["L504"],["M17"],["L505"]],[["研"],["研"],["研"],["研"],["研"],["研"],[],["＊"],["L506"],[],["L507"],[],[],["L508"],["L509"],["L510"],[],["G4"],["L512"],[],["L513"],["＊"],[],["L514"],["S"],[],["L515"],[],[],["M16"],["L516"],["＊"],["M17"],[]],[["研"],["研"],["研"],["研"],["研"],["研"],["S"],["＊"],[],["L517"],["＊"],[],[],[],["S"],[],["L518"],["＊"],["S"],["L519"],[],["＊"],["L520"],["L521"],["L522"],[],["L523"],["L524"],["L525"],["M16"],["L526"],["＊"],["M17"],[]],[["L527"],[],["L528"],["L529"],["L530"],["L531"],[],["L532"],[],["L533"],[],[],[],["L534"],[],["L535"],[],["※"],[],["L536"],[],["L537"],["L538"],[],["L539"],["L540"],[],["L541"],[],["L542"],["※"],["※"],["※"],["※"]],[["研"],["研"],["研"],["研"],["研"],["研"],["L543"],[],[],["M18"],[],["L544"],["L545"],[],[],["＊"],["＊"],["G5"],[],["S"],[],["L546"],[],[],["L547"],[],["L548"],["L549"],["L550"],[],[],[],["S"],[]],[["L551"],["L552"],["L553"],[],["S"],[],[],["L554"],["L555"],["M18"],[],[],[],[],["＊"],["L556"],["G1"],["G2"],["L559"],[],[],["L560"],["L561"],["L562"],["研"],["研"],["研"],["研"],["研"],["研"],[],["S"],["＊"],["L563"]],[["研"],["研"],["研"],["研"],["研"],["研"],[],["＊"],[],["M18"],["S"],["L564"],[],["L565"],[],["L566"],["S"],["G3"],["L567"],["L568"],[],["L569"],[],["L570"],[],["＊"],[],["L571"],["S"],[],[],["L572"],["L573"],["L574"]],[["※"],["L575"],["L576"],["L577"],["L578"],["L579"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["L580"],[],["L581"],["L582"],["L583"],["※"],["L584"],[],["L585"],["L586"],[],["※"],["※"],["※"],["※"]],[["＊"],["L587"],["L588"],[],[],[],["L589"],["L590"],["L591"],[],[],[],[],["L592"],["L593"],[],["L594"],["※"],[],[],["L595"],[],[],["L596"],[],["L597"],["L598"],[],[],["L599"],["※"],["※"],["※"],["※"]],[[],[],[],["L600"],["L601"],[],[],["L602"],["L603"],["L604"],[],[],["L605"],["L606"],[],["L607"],[],["※"],["＊"],["＊"],["L608"],["L609"],[],[],["L610"],[],["L611"],["L612"],[],[],["※"],["※"],["※"],["※"]],[["※"],["※"],[],["＊"],["L613"],["L614"],["※"],["＊"],["L615"],[],["L616"],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["L617"],["L618"],["＊"],["L619"],["L620"],["※"],["L621"],["L622"],["L623"],[],["L624"],["L625"],[],["※"],["※"]],[["研"],["研"],["研"],["研"],["研"],["研"],["L626"],[],["L627"],["L628"],[],[],["S"],[],[],[],["L629"],["G5"],["L630"],["L631"],["L632"],[],["L633"],["L634"],["L635"],["L636"],["L637"],["M11"],[],["S"],[],[],["L638"],["L639"]],[["研"],["研"],["研"],["研"],["研"],["研"],["L640"],[],["L627"],["L628"],["L641"],[],[],["L61"],["L62"],["L63"],["G1"],["G2"],[],["S"],[],["L644"],[],[],["L645"],[],[],["M11"],["L646"],["L647"],[],["S"],[],[]],[["L648"],[],["L649"],[],["L650"],["L651"],["研"],["研"],["研"],["研"],["研"],["研"],[],["L436"],[],["S"],[],["G5"],["L653"],[],[],[],["S"],["L654"],["L655"],["L656"],["L657"],["M11"],[],["L658"],["S"],[],["L659"],["L660"]],[["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["L627"],["L628"],["L641"],["※"],["※"],["L61"],["L62"],["L63"],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"]],[["※"],["※"],[],["L661"],["L662"],["S"],["※"],["※"],[],["L663"],["L664"],["S"],["L665"],["L666"],[],[],["※"],["G6"],["M19"],["※"],[],["L667"],["L668"],["S"],["研"],["研"],["研"],["研"],["研"],["研"],["L669"],["L670"],["L671"],["L672"]],[["※"],["※"],["L673"],["L674"],["L675"],["L676"],["※"],["※"],["L677"],["L678"],["L679"],["L680"],["※"],["※"],["L681"],["L682"],["※"],["G4"],["M19"],["※"],["L684"],["L685"],[],["S"],["研"],["研"],["研"],["研"],["研"],["研"],["S"],["※"],["L686"],["L687"]],[["※"],["※"],["L673"],["L674"],[],["L688"],["S"],["※"],["L677"],["L678"],["L689"],[],["S"],["※"],["L681"],["L682"],["※"],["G4"],["M19"],["※"],["L684"],["L685"],["L690"],["L691"],["研"],["研"],["研"],["研"],["研"],["研"],["S"],["※"],["L686"],["L687"]],[[],[],["L692"],["L693"],["L694"],[],[],[],[],[],[],[],[],[],["L695"],["L696"],[],["※"],[],[],[],[],[],[],[],[],["L697"],["L698"],["L699"],["L700"],["※"],["※"],["※"],["※"]],[[],["L701"],["L702"],["L703"],["＊"],["＊"],["研"],["研"],["研"],["研"],["研"],["研"],["※"],["※"],["※"],["S"],["※"],["＊"],["L704"],[],["L705"],["L706"],["＊"],["＊"],["L707"],["L708"],["S"],[],["L709"],["L710"],[],["S"],[],[]],[["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["L665"],["L666"],[],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["L669"],["L670"],["L671"],["L672"]],[[],["L711"],[],["L712"],["L713"],["L714"],["L715"],["L716"],[],[],[],["L717"],["L718"],["M3"],["L719"],["L720"],[],["G4"],["L721"],["L722"],["L723"],[],["S"],[],["研"],["研"],["研"],["研"],["研"],["研"],[],["M20"],["S"],["M21"]],[["研"],["研"],["研"],["研"],["研"],["研"],["L724"],[],["L725"],[],["L726"],["L727"],["L728"],[],["L729"],["L730"],[],["G6"],["S"],[],["L731"],["L732"],["L733"],[],["L734"],["S"],["L735"],["L736"],["L737"],[],[],["M20"],["L738"],[]],[["＊"],[],["＊"],["S"],[],["L739"],[],["L740"],["S"],[],["L726"],["L727"],["＊"],[],["＊"],["L730"],["L741"],["G3"],["L742"],["L743"],["＊"],["L732"],[],["S"],["研"],["研"],["研"],["研"],["研"],["研"],["L744"],["M20"],["＊"],[]],[["L745"],["L746"],[],["L747"],[],["L748"],["L363"],[],["L749"],[],["L750"],["L751"],["S"],["L752"],[],[],["L753"],["G5"],["研"],["研"],["研"],["研"],["研"],["研"],["L754"],[],[],[],["S"],[],["L369"],["M20"],["L755"],["M21"]],[[],["L756"],["L757"],[],["L758"],["L714"],["L715"],[],["L759"],["L760"],["L761"],["L762"],["L718"],["L763"],["L764"],[],["G1"],["G2"],["L767"],[],[],["S"],[],[],["研"],["研"],["研"],["研"],["研"],["研"],["※"],["M20"],["L768"],["S"]],[["L769"],["L770"],[],["S"],["L713"],[],["L771"],["L740"],[],["L435"],[],["L717"],[],[],["L719"],["L720"],["L741"],["G5"],["L742"],["S"],[],[],[],["L773"],["研"],["研"],["研"],["研"],["研"],["研"],["L744"],["M20"],["L774"],["L775"]],[["研"],["研"],["研"],["研"],["研"],["研"],[],["L716"],[],[],["L776"],["L777"],[],[],[],[],["※"],["G6"],["L721"],["L489"],["L251"],["L226"],[],["L778"],[],["L430"],["L98"],["L218"],["L779"],[],["M7"],["M20"],["S"],[]],[["＊"],["＊"],["＊"],["S"],[],[],["＊"],["＊"],["＊"],["S"],[],[],["＊"],[],["＊"],["＊"],["＊"],["＊"],[],["＊"],["＊"],["＊"],[],[],["研"],["研"],["研"],["研"],["研"],["研"],[],["M20"],["＊"],["S"]],[[],["＊"],["S"],[],[],[],[],[],["＊"],["＊"],[],[],[],[],[],["＊"],["※"],["＊"],["研"],["研"],["研"],["研"],["研"],["研"],[],["＊"],["＊"],[],["L780"],["L781"],["M7"],["M20"],[],[]],[["研"],["研"],["研"],["研"],["研"],["研"],[],["L740"],["L725"],[],["L726"],["L727"],[],[],["L729"],["L730"],["L741"],["G3"],["L742"],[],["L731"],["L732"],[],["L783"],["L784"],["M6"],[],["S"],["L737"],[],["L744"],["M20"],[],["S"]],[[],[],["L785"],["＊"],[],["S"],["L363"],["L786"],[],["＊"],[],["L787"],["L788"],["＊"],["L789"],["L437"],[],["G5"],["L791"],["L792"],[],[],["L793"],["S"],["研"],["研"],["研"],["研"],["研"],["研"],["L369"],["M20"],["L794"],[]],[["S"],["L711"],["L757"],[],["L758"],["L714"],["L715"],["L716"],["L759"],["L760"],["L761"],[],["L718"],["L763"],["L764"],["※"],["※"],["G4"],["L721"],["L722"],[],["L795"],["S"],["L796"],["研"],["研"],["研"],["研"],["研"],["研"],[],["M20"],["S"],[]],[["S"],["L797"],[],[],["L713"],[],["＊"],["L786"],["S"],[],["L798"],["L717"],["L788"],[],["L719"],["L720"],["G1"],["G2"],["L799"],["L792"],["L800"],["＊"],["L793"],[],["研"],["研"],["研"],["研"],["研"],["研"],[],["M20"],["L801"],[]],[["L802"],[],["L803"],[],[],["S"],[],[],["L804"],[],["L805"],["L806"],["＊"],["L807"],["L808"],["L809"],[],["G6"],["L810"],[],["L811"],[],["L812"],["L813"],["研"],["研"],["研"],["研"],["研"],["研"],["S"],["M20"],["＊"],[]],[["※"],["＊"],["＊"],["＊"],[],[],["※"],["＊"],["＊"],["＊"],[],[],["※"],["＊"],["＊"],["＊"],["＊"],["※"],["※"],["＊"],["＊"],[],[],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"]],[["※"],["※"],["※"],["※"],["※"],["※"],["L814"],["L786"],["L804"],["L760"],[],["※"],["L788"],["L763"],[],["L809"],["L815"],["※"],["L810"],["L792"],["L811"],["L816"],["L793"],["※"],["L817"],["L818"],[],[],[],["※"],["※"],["※"],["※"],["※"]],[["※"],["※"],["※"],["※"],["※"],["※"],["※"],["＊"],["L725"],["＊"],["L726"],["L727"],["※"],[],["L729"],["L730"],["＊"],["※"],["※"],["＊"],["L731"],["L732"],[],[],["※"],["＊"],["＊"],["L819"],["L737"],["※"],["※"],["※"],["※"],["※"]],[["※"],["※"],["※"],["※"],["※"],["※"],["※"],["L820"],["L821"],["L822"],[],["L823"],["※"],["L824"],["L825"],["L826"],[],["※"],["※"],["L827"],["L828"],[],["L829"],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"]],[["※"],["L830"],["L757"],["L831"],[],[],["※"],["L832"],["L759"],["L760"],["L833"],[],["※"],["L763"],["L834"],[],["L835"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["L836"],["L837"],[],[],[],["※"],["※"],["※"],["※"]],[[],["L838"],[],["L839"],["L758"],["L714"],["L715"],["L740"],[],["L840"],["L761"],[],["L718"],["L841"],["L764"],[],["L741"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"]],[[],["L746"],[],["＊"],["L842"],[],["＊"],["L843"],["L804"],["＊"],[],[],["L844"],["＊"],[],["L809"],[],["※"],["L810"],[],["L811"],["＊"],["L845"],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"]],[["※"],["※"],["※"],["※"],["※"],["※"],[],[],["L749"],[],["L750"],["L751"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["L754"],["L846"],["L847"],[],[],[],["L848"],["L849"],["L755"],[]],[["※"],["L711"],["L850"],["L851"],["※"],["※"],["＊"],["L716"],["L852"],["L853"],[],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["L721"],["L722"],[],["＊"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"],["※"]],[[],[],["L785"],[],["L713"],["L739"],[],[],[],["L853"],["L750"],["L717"],[],[],["L719"],["L720"],[],[],["L799"],["L743"],[],["L795"],[],["L796"],[],[],[],[],["L780"],["L781"],["※"],["※"],["※"],["※"]],[[],["L746"],["L785"],[],[],[],[],["L786"],["L749"],["L853"],[],["L751"],["L788"],[],[],[],[],[],["L799"],["L792"],[],["L795"],["L793"],["L796"],[],[],[],[],["L780"],["L781"],["※"],["※"],["※"],["※"]],[["L802"],[],["L803"],[],[],[],[],[],["L804"],[],["L805"],["L806"],[],["L807"],["L808"],["L809"],[],[],["L810"],["L827"],["L811"],[],["L812"],["L813"],[],[],[],[],[],[],["※"],["※"],["※"],["※"]],[[],[],[],["L851"],["L842"],[],[],["L843"],["L804"],["L822"],[],[],["L844"],[],[],["L809"],[],[],["L810"],["L827"],["L811"],[],["L845"],[],["L817"],[],["L735"],["L819"],[],[],["※"],["※"],["※"],["※"]],[[],["L830"],[],["L851"],[],[],[],[],["L804"],["L822"],["L833"],[],[],[],[],["L809"],["L835"],[],["L810"],[],["L811"],[],[],[],["L817"],["L836"],["L735"],["L819"],[],[],["※"],["※"],["※"],["※"]]]};
+// ===== 時間割エンジン（ブラウザ・Node 共通）  DATA が先に定義されている前提 =====
+const DAYS=['月','火','水','木','金','土'];
+const SLOTS=[];for(let d=0;d<6;d++)for(let p=0;p<(d<5?6:4);p++)SLOTS.push({d,p});
+const S=SLOTS.length,day=s=>SLOTS[s].d,per=s=>SLOTS[s].p,slotName=s=>DAYS[day(s)]+(per(s)+1)+'限';
+const range=(a,n)=>Array.from({length:n},(_,i)=>a+i);
+const daySlots=d=>range(0,S).filter(s=>day(s)===d),periodSlots=p=>range(0,S).filter(s=>per(s)===p);
+const TEACHERS=DATA.teachers,T=TEACHERS.length,CLASSES=DATA.classes,NC=CLASSES.length,P=DATA.P;
+const CI={};CLASSES.forEach((c,i)=>CI[c]=i);
+for(const id in P){const p=P[id];p.ci=p.c.map(c=>CI[c]);p.id=id;
+ p.full=p.k==='M'?p.u:(p.grade?p.l+'（学年一斉）':p.l+' '+p.u)}
+const INIT0=DATA.B.map(r=>r.map(c=>c?c.slice():[]));
+// 週休日（＊＊＊ が終日入っている曜日）は駒ではなく先生ごとの属性として持つ
+const HOL0=INIT0.map(r=>{for(let d=0;d<6;d++){const sl=range(0,S).filter(s=>SLOTS[s].d===d);if(sl.every(s=>r[s].includes('研')))return d}return -1});
+const INIT=INIT0.map(r=>r.map(c=>c.filter(x=>x!=='研'&&x!=='S')));
+// S（待機）は授業の入れ替えと切り離し、別の層（先生×コマの有無）として持つ
+const SB0=INIT0.map(r=>r.map(c=>c.includes('S')?1:0));
+const HOL=HOL0.slice();
+const isHol=(t,s)=>HOL[t]>=0&&SLOTS[s].d===HOL[t];
+const holPieces=cell=>cell.filter(c=>!!P[c]);   // 週休日にあると「週休日干渉」になる駒
+const CONST={'※':{k:'X',l:'※',full:'勤務外（※）'},'＊':{k:'X',l:'＊',full:'授業不可（＊）'},'研':{k:'R',l:'研',full:'研修日（＊＊＊）'},'S':{k:'S',l:'S',full:'S（待機）'}};
+const constCache={};
+function info(t,code){if(P[code])return P[code];const k=t+':'+code;if(constCache[k])return constCache[k];
+ const c=CONST[code];return constCache[k]={...c,id:code,c:[],ci:[],t:[t],u:c.full}}
+const isJoint=code=>!!P[code]&&P[code].t.length>1;
+const isLesson=code=>!!P[code]&&P[code].k==='L';
+const isBusy=code=>!!P[code];                 // 授業・会議（S と ※・研修は含まない）
+const isHard=code=>code!=='S';                // 重なると「教員の重複」になるもの
+const LOCK={meet:false,grade:true};
+function isLocked(code,extra){const p=P[code];
+ if(!p)return code!=='S';                      // ※・＊・研修日は常に固定、S は動かせる
+ if(p.k==='M')return LOCK.meet;if(p.grade)return LOCK.grade;return !!(extra&&extra.has(code))}
+// クラス c がスロット s に受けている授業
+function classAt(b,c,s){const ci=typeof c==='number'?c:CI[c],out=[],seen=new Set();
+ for(let t=0;t<T;t++)for(const code of b[t][s]){const p=P[code];if(!p||!p.ci.includes(ci)||seen.has(code))continue;seen.add(code);out.push({t,code,p})}
+ return out}
+function slotClassCount(b,s){const n=new Array(NC).fill(0),seen=new Set();
+ for(let t=0;t<T;t++)for(const code of b[t][s]){const p=P[code];if(!p||!p.ci.length||seen.has(code))continue;seen.add(code);for(const ci of p.ci)n[ci]++}
+ return n}
+function jointMismatch(b,s){const r=[],cnt={};for(let t=0;t<T;t++)for(const code of b[t][s])if(isJoint(code))cnt[code]=(cnt[code]||0)+1;
+ for(const code in cnt)if(cnt[code]<P[code].t.length)r.push(code);return r}
+function stats(b){let gaps=0,cover=0,tover=0,jmis=0,sover=0,hol=0;
+ for(let s=0;s<S;s++){const n=slotClassCount(b,s);for(const x of n){if(!x)gaps++;if(x>1)cover++}
+  for(let t=0;t<T;t++){const c=b[t][s];if(isHol(t,s)&&holPieces(c).length)hol++;if(c.length<2)continue;const h=c.filter(isHard).length;if(h>1)tover++;else sover++}
+  jmis+=jointMismatch(b,s).length}
+ return {gaps,cover,tover,jmis,sover,hol,ok:!gaps&&!cover&&!tover&&!jmis}}
+const tLoad=(b,t,d)=>{let n=0;for(const s of daySlots(d))n+=b[t][s].filter(isLesson).length;return n};
+const tDays=(b,t)=>{let n=0;for(let d=0;d<6;d++)if(tLoad(b,t,d))n++;return n};
+const subjSlots=(b,c,subj)=>{const r=[];for(let s=0;s<S;s++)if(classAt(b,c,s).some(e=>e.p.u.split('／').includes(subj)))r.push(s);return r};
+
+// ===== 条件（戻り値 {v:違反数, m:違反箇所} ） =====
+const C={
+ offDay:(t,slots)=>b=>{const m=[];for(const s of slots)if(holPieces(b[t][s]).length)m.push({t,s});return{v:m.length,m}},
+ free:(t,slots)=>b=>{const m=[];for(const s of slots)if(b[t][s].some(isLesson))m.push({t,s});return{v:m.length,m}},
+ allFree:(ts,s)=>b=>{const m=ts.filter(t=>b[t][s].some(isBusy)).map(t=>({t,s}));return{v:m.length,m}},
+ blockIn:(code,slots)=>b=>{const p=P[code];const ok=slots.some(s=>p.t.every(t=>b[t][s].includes(code)));
+  const m=[];if(!ok)for(let s=0;s<S;s++)for(const t of p.t)if(b[t][s].includes(code))m.push({t,s});return{v:ok?0:1,m}},
+ daysMax:(t,k)=>b=>{const n=tDays(b,t);return{v:Math.max(0,n-k),m:n>k?[{t}]:[],now:n+'日'}},
+ dayMax:(t,k)=>b=>{let v=0,m=[];for(let d=0;d<6;d++){const n=tLoad(b,t,d);if(n>k){v+=n-k;daySlots(d).forEach(s=>{if(b[t][s].some(isLesson))m.push({t,s})})}}return{v,m}},
+ subjPerDay:(c,subj,k)=>b=>{const sl=subjSlots(b,c,subj);let v=0,m=[];for(let d=0;d<6;d++){const x=sl.filter(s=>day(s)===d);if(x.length>k){v+=x.length-k;x.forEach(s=>m.push({c,s,subj}))}}return{v,m}},
+};
+function makeCond(spec){const [kind,...a]=spec;return C[kind](...a)}
+function prepTask(tk){tk.conds=tk.conds.map(c=>c.fn?c:{label:c[0],spec:c[1],fn:makeCond(c[1])});return tk}
+function evalTask(tk,b){return tk.conds.map(c=>({label:c.label,...c.fn(b)}))}
+function score(tk,b){return tk.conds.reduce((a,c)=>a+c.fn(b).v,0)}
+
+// ===== 盤面操作 =====
+const cloneB=b=>b.map(r=>r.map(c=>c.slice()));
+function applySwap(b,[x,y,ts]){const n=b.slice();for(const t of ts){const r=n[t]=n[t].slice();const a=r[x];r[x]=r[y];r[y]=a}return n}
+// Kempe 連鎖：x,y の入れ替えに巻き込まれる教員集合（矛盾なく入れ替えられないなら null）
+function closure(b,x,y,t0){const inS=new Uint8Array(T),L=[t0];inS[t0]=1;
+ for(let it=0;it<40;it++){let added=false;
+  for(let i=0;i<L.length;i++){const t=L[i];for(const code of b[t][x].concat(b[t][y])){const p=P[code];if(p)for(const u of p.t)if(!inS[u]){inS[u]=1;L.push(u);added=true}}}
+  if(added)continue;let bad=false;
+  for(const [z,o] of [[x,y],[y,x]]){const ents=Array.from({length:NC},()=>[]),seen=new Set();
+   for(let t=0;t<T;t++){const cell=inS[t]?b[t][o]:b[t][z];for(const code of cell){const p=P[code];if(!p||!p.ci.length||seen.has(code))continue;seen.add(code);for(const ci of p.ci)ents[ci].push(t)}}
+   for(const e of ents){if(e.length!==1)bad=true;if(e.length>1)for(const t of e)if(!inS[t]){inS[t]=1;L.push(t);added=true}}}
+  if(!bad)return L.sort((a,b)=>a-b);if(!added)return null}
+ return null}
+const sig=cell=>cell.map(code=>{const p=P[code];return p?p.l+'|'+p.u+'|'+p.t.join('.'):code}).join(',');
+function chainOK(b,x,y,ts,extra){if(ts.every(u=>sig(b[u][x])===sig(b[u][y])))return false;  // 実質的に何も変わらない入れ替え
+ for(const u of ts){if(isHol(u,y)&&holPieces(b[u][x]).length)return false;if(isHol(u,x)&&holPieces(b[u][y]).length)return false}  // 週休日へは入れない
+ for(const u of ts)for(const code of b[u][x].concat(b[u][y]))if(isLocked(code,extra))return false;return true}
+function lessonMoves(b,sw){const[x,y,ts]=sw;let n=0;for(const t of ts)for(const code of b[t][x].concat(b[t][y])){if(!isLesson(code))continue;if(P[code].t[0]!==t)continue;n++}return n}
+function seqMoves(b0,seq){let b=b0,n=0;for(const sw of seq){n+=lessonMoves(b,sw);b=applySwap(b,sw)}return n}
+
+// ===== 交換案の探索（目的指向のビームサーチ） =====
+function candPairs(tk,b){const pairs=new Map();const add=(x,t)=>pairs.set(x+'|'+t,[x,t]);
+ for(const r of evalTask(tk,b))for(const m of r.m){
+  if(m.s!==undefined){if(m.t!==undefined)add(m.s,m.t);else for(const e of classAt(b,m.c,m.s)){if(m.subj&&!e.p.u.split('／').includes(m.subj))continue;add(m.s,e.p.t[0])}}
+  else if(m.t!==undefined)for(let s=0;s<S;s++)if(b[m.t][s].some(isLesson))add(s,m.t)}
+ return [...pairs.values()]}
+function boardKey(b){let k='';for(let t=0;t<T;t++){const r=b[t];for(let s=0;s<S;s++)k+=r[s].join(',')+';'}return k}
+function changedTeachers(b0,b){let n=0;for(let t=0;t<T;t++)if(b[t]!==b0[t]){for(let s=0;s<S;s++)if(b[t][s].join()!==b0[t][s].join()){n++;break}}return n}
+function changedCells(b0,b){let n=0;for(let t=0;t<T;t++)if(b[t]!==b0[t])for(let s=0;s<S;s++)if(b[t][s].join()!==b0[t][s].join())n++;return n}
+function* solveGen(tk,b0,opt){opt=Object.assign({depth:4,beam:40,max:6,extra:null},opt||{});
+ const seen=new Set([boardKey(b0)]),sols=[];let level=[{b:b0,seq:[]}];const res={sols,depthDone:0,states:0};
+ if(score(tk,b0)===0){sols.push({b:b0,seq:[]});return res}
+ for(let d=1;d<=opt.depth;d++){const next=[];
+  for(const st of level){const done=new Set();
+   for(const [x,t] of candPairs(tk,st.b))for(let y=0;y<S;y++){if(y===x)continue;const cx=st.b[t][x],cy=st.b[t][y];if(!cx.length&&!cy.length)continue;
+    const ts=closure(st.b,x,y,t);if(!ts)continue;const key=Math.min(x,y)+','+Math.max(x,y)+','+ts.join('.');if(done.has(key))continue;done.add(key);
+    if(!chainOK(st.b,x,y,ts,opt.extra))continue;
+    const sw=[Math.min(x,y),Math.max(x,y),ts],nb=applySwap(st.b,sw),h=boardKey(nb);if(seen.has(h))continue;seen.add(h);res.states++;
+    const sc=score(tk,nb),it={b:nb,seq:st.seq.concat([sw]),sc,ct:changedTeachers(b0,nb)};
+    if(sc===0)sols.push(it);else next.push(it)}
+   yield res}
+  res.depthDone=d;
+  if(sols.length>=opt.max*3)break;
+  next.sort((a,b)=>a.sc-b.sc||a.ct-b.ct);level=next.slice(0,opt.beam)}
+ return res}
+function finishSols(b0,sols,max){sols.forEach(s=>{s.ct=changedTeachers(b0,s.b);s.cc=changedCells(b0,s.b);s.mv=seqMoves(b0,s.seq)});
+ sols.sort((a,b)=>a.ct-b.ct||a.seq.length-b.seq.length||a.cc-b.cc);
+ // 最終盤面が同じ案はまとめる
+ const out=[],ks=new Set();for(const s of sols){const k=boardKey(s.b);if(ks.has(k))continue;ks.add(k);out.push(s);if(out.length>=max)break}return out}
+function solve(tk,b0,opt){opt=Object.assign({max:6,timeMs:20000},opt||{});const g=solveGen(tk,b0,opt),t0=Date.now();let r,aborted=false;
+ while(true){r=g.next();if(r.done)break;if(Date.now()-t0>opt.timeMs){aborted=true;break}}
+ const res=r.value;return{sols:finishSols(b0,res.sols,opt.max),aborted,depth:res.depthDone}}
+if(typeof module!=='undefined')module.exports={DAYS,SLOTS,S,slotName,daySlots,periodSlots,TEACHERS,T,CLASSES,P,INIT,HOL,HOL0,isHol,SB0,info,isJoint,isLesson,isBusy,classAt,stats,C,prepTask,evalTask,score,cloneB,applySwap,closure,chainOK,solve,solveGen,finishSols,seqMoves,lessonMoves,LOCK,tLoad,subjSlots,day,per};
+
+// ===== アプリ（ブラウザ） =====
+const ABBR={'言語文化':'言文','現代の国語':'現国','国語演習':'国演','文系古典探究':'古探','文学国語(文系)':'文国','論理国語(理系)':'論国','理系古典':'理古',
+ '歴史総合':'歴総','地理総合':'地総','日本史探究':'日探','世界史探究':'世探','英語コミュニケーションⅠ':'英コⅠ','英語コミュニケーションⅡ':'英コⅡ',
+ '論理・表現I':'論表Ⅰ','論理・表現Ⅱ':'論表Ⅱ','英語表現演習Ⅰ':'英表演Ⅰ','英語表現演習Ⅱ':'英表演Ⅱ','英語演習':'英演','英会話':'英会','文系数学Ⅱy':'文数Ⅱy',
+ '理系数学Ⅱz':'理数Ⅱz','理系数学Ⅱy':'理数Ⅱy','理系数学B':'理数B','文系数学B':'文数B','数学Ⅰ':'数Ⅰ','数学A':'数A','数学1':'数1','数学2':'数2',
+ '理科1':'理1','理科2':'理2','物理基礎':'物基','化学基礎':'化基','生物基礎':'生基','体つくり':'体つ','フットサル':'フット','家庭基礎':'家基',
+ '情報Ⅰ':'情Ⅰ','美術Ⅰ':'美Ⅰ','音楽Ⅰ':'音Ⅰ','書道Ⅰ':'書Ⅰ'};
+const ab=u=>u.split('／').map(x=>ABBR[x]||x).join('/');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TN=t=>TEACHERS[t].name;
+const KEY='jikanwari-tool-2026-v4.0';
+const store={load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},save(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const prog=store.load();prog.ui=prog.ui||{};
+const DEPTS=[];TEACHERS.forEach(t=>{const d=t.subj.split('・')[0];if(!DEPTS.includes(d))DEPTS.push(d)});
+const deptOf=t=>TEACHERS[t].subj.split('・')[0];
+const slotsDesc=sl=>{sl=[...sl].sort((a,b)=>a-b);for(let d=0;d<6;d++){const x=daySlots(d);if(x.length===sl.length&&x.every((s,i)=>s===sl[i]))return DAYS[d]+'曜日（終日）'}
+ for(let p=0;p<6;p++){const x=periodSlots(p);if(x.length===sl.length&&x.every((s,i)=>s===sl[i]))return '毎日'+(p+1)+'限'}
+ return sl.map(slotName).join('・')};
+
+// ===== 状態 =====
+const init=INIT;
+if(prog.hol)for(const k in prog.hol){const t=+k;if(t<T)HOL[t]=prog.hol[k]}
+function saveHol(){const m={};for(let t=0;t<T;t++)if(HOL[t]!==HOL0[t])m[t]=HOL[t];prog.hol=m;store.save(prog)}
+const DAYNAME=d=>d<0?'なし':DAYS[d];
+let b=(prog.board&&prog.board.length===T&&prog.board.every(r=>r.length===S))?prog.board:INIT;
+const SL0=SB0;
+let SL=SB0;    // S（待機）の層：SL[t][s]=1 ならその先生のそのコマに S
+if(prog.sl&&prog.sl.length===T)SL=prog.sl.map(r=>Array.from(r,ch=>ch==='1'?1:0));
+else if(b!==INIT&&b.some(r=>r.some(c=>c.includes('S'))))SL=b.map(r=>r.map(c=>c.includes('S')?1:0));   // 旧版の保存データ（Sが盤面に入っている）を移行
+if(b!==INIT)b=b.map(r=>r.map(c=>c.filter(x=>x!=='S'&&x!=='研')));
+const sShow=()=>$('sShow').checked,sEdit=()=>sShow()&&$('sEdit').checked;
+const sAt=(t,s)=>!!SL[t][s];
+function sCanPlace(t,s){return !b[t][s].length&&!sAt(t,s)&&!isHol(t,s)}
+function setS(t,s,v){SL=SL.slice();SL[t]=SL[t].slice();SL[t][s]=v?1:0}
+function sChanged(){for(let t=0;t<T;t++)if(SL[t]!==SL0[t])for(let s=0;s<S;s++)if(SL[t][s]!==SL0[t][s])return true;return false}
+let hist=[],sel=null,drag=null,relCls=null;   // relCls：関連授業で表示中のクラス（CLASSES の添字）
+const relOn=()=>$('relmode').checked;
+let relGrade=false;
+function setRel(t,s,i){if(!relOn())return;const p=P[b[t][s][i]];if(p&&p.ci.length){relCls=p.ci.slice();relGrade=!!p.grade}}
+let REQ=null;            // 依頼 {title, conds:[{label,fn}], focus}
+let plans=[],planBase=null,planSel=-1,searching=null;
+function msg(html,kind){const m=$('message');m.innerHTML=html||'';m.className=kind||''}
+function stopSearch(){if(searching){searching.cancel=true;searching=null;renderReq()}}
+const pairMode=()=>$('pair').checked,showCand=()=>$('cand').checked,autoMode=()=>$('auto').checked;
+const reqTask=()=>REQ||{conds:[]};
+
+// ===== 移動 =====
+function movers(t,x,code){return pairMode()&&isJoint(code)?P[code].t.filter(u=>u===t||b[u][x].includes(code)):[t]}
+function check(t,x,i,y,cc){const code=b[t][x][i],f=info(t,code);
+ if(x===y)return{ok:false,why:''};
+ if(isLocked(code))return{ok:false,why:'🔒 固定されたコマ（'+esc(f.full)+'）は動かせません。'};
+ const ts=movers(t,x,code);
+ for(const u of ts){const cell=b[u][y];const blk=cell.find(c=>c!=='S'&&isLocked(c));
+  if(blk)return{ok:false,why:`${TN(u)}先生の${slotName(y)}は「${esc(info(u,blk).full)}」のため置けません。`};
+  if(code!=='S'&&cell.filter(isHard).length>=2)return{ok:false,why:`${TN(u)}先生の${slotName(y)}にはすでに2授業あります。3授業以上は重ねられません。`};
+  if(code==='S'&&cell.includes('S'))return{ok:false,why:'同じコマにSがすでにあります。'};
+  if(isJoint(code)&&cell.includes(code))return{ok:false,why:'同じ授業がすでにあります。'}}
+ const partnerAtY=isJoint(code)&&f.t.some(u=>!ts.includes(u)&&b[u][y].includes(code));
+ cc=cc||slotClassCount(b,y);
+ if(!partnerAtY)for(const ci of f.ci)if(cc[ci]>=2)return{ok:false,why:`${CLASSES[ci]}の${slotName(y)}にはすでに2授業あります。3授業以上は重ねられません。`};
+ const fill=ts.every(u=>!b[u][y].some(isHard))&&f.ci.every(ci=>!cc[ci]);
+ return{ok:true,kind:partnerAtY?'join':fill?'fill':'over'}}
+function chainAt(t,x,y){const ts=closure(b,x,y,t);if(!ts)return null;if(!chainOK(b,x,y,ts,null))return null;return ts}
+function pushHist(before,text,cells,x,y,sBefore,hBefore){hist.push({before,sBefore:sBefore||SL,hBefore,text,cells,x,y})}
+function moveS(t,x,y){sel=null;if(x===y){render();return}
+ if(!sAt(t,x)){render();return}
+ if(!sCanPlace(t,y)){msg(isHol(t,y)?`${slotName(y)}は${TN(t)}先生の週休日のため、Sを置けません。`:b[t][y].length?`${TN(t)}先生の${slotName(y)}には授業などがあるため、Sは移せません（Sは授業のないコマへ移します）。`:'そのコマにはすでにSがあります。','warn');render();return}
+ const sb=SL;setS(t,x,0);setS(t,y,1);pushHist(b,`${TN(t)}先生　S（待機）：${slotName(x)} → ${slotName(y)}`,[t+'_'+x,t+'_'+y],x,y,sb);msg('','');render()}
+function doMove(t,x,i,y){if(i==='S'){moveS(t,x,y);return}if(x===y){sel=null;render();return}
+ const code=b[t][x][i];
+ if(autoMode()){if(isLocked(code)){msg('🔒 固定されたコマは動かせません。','warn');sel=null;render();return}
+  const ts=chainAt(t,x,y);if(!ts){msg(`${slotName(x)}と${slotName(y)}は、空き・重複を出さずに入れ替えられません（固定コマ・研修日・勤務外などに当たります）。`,'warn');sel=null;render();return}
+  const before=b;b=applySwap(b,[Math.min(x,y),Math.max(x,y),ts]);
+  pushHist(before,`［まとめて入れ替え］${slotName(x)} ⇄ ${slotName(y)}：${ts.map(TN).join('・')}先生`,ts.flatMap(u=>[u+'_'+x,u+'_'+y]),x,y);
+  sel=null;msg(`${ts.length}人の先生の${slotName(x)}と${slotName(y)}を入れ替えました。`,'info');render();return}
+ const r=check(t,x,i,y);if(!r.ok){msg(r.why,'warn');sel=null;render();return}
+ const ts=movers(t,x,code),before=b;b=b.slice();const sMoved=[];
+ for(const u of ts){const row=b[u]=b[u].slice();row[x]=row[x].slice();row[y]=row[y].slice();const k=u===t?i:row[x].indexOf(code);row[x].splice(k,1);row[y].push(code);}
+ pushHist(before,`${ts.map(TN).join('・')}先生　${info(t,code).full}：${slotName(x)} → ${slotName(y)}`,ts.flatMap(u=>[u+'_'+x,u+'_'+y]),x,y);
+ sel=null;const f=info(t,code),notes=[],cc=slotClassCount(b,y);
+ for(const ci of f.ci)if(cc[ci]>1)notes.push(`${CLASSES[ci]}の${slotName(y)}が重複しています（オレンジの列）。もう一方の授業を、空いた${slotName(x)}などへ動かしましょう。`);
+ for(const u of ts)if(b[u][y].filter(isHard).length>1)notes.push(`${TN(u)}先生の${slotName(y)}に授業が2つあります。どちらかを別のコマへ。`);
+ if(sShow())for(const u of ts)if(sAt(u,y))notes.push(`${TN(u)}先生の${slotName(y)}のS（待機）と重なりました（注意）。Sは授業のないコマへ移すか、S編集で消せます。`);
+ msg(notes.slice(0,3).join('<br>'),notes.length?'info':'');render()}
+function undo(){const v=hist.pop();if(v){b=v.before;if(v.sBefore)SL=v.sBefore;if(v.hBefore){v.hBefore.forEach((d,t)=>HOL[t]=d);saveHol()}sel=null;msg('');render()}}
+
+// ===== 解消が必要なコマ =====
+function slotIssues(s,cc,jm){const r=[];
+ const dup=[],gap=[];cc.forEach((n,ci)=>{if(n>1)dup.push(CLASSES[ci]);if(!n)gap.push(CLASSES[ci])});
+ if(dup.length)r.push(dup.join('・')+'が重複');if(gap.length)r.push(gap.join('・')+'が空き');
+ const td=[],th=[];for(let t=0;t<T;t++){if(b[t][s].filter(isHard).length>1)td.push(TN(t));if(isHol(t,s)&&holPieces(b[t][s]).length)th.push(TN(t))}
+ if(td.length)r.push(td.join('・')+'先生が重複');
+ if(jm.size)r.push([...jm].map(c=>P[c].k==='M'?P[c].u:P[c].l+' '+ab(P[c].u)).join('・')+'の参加者がそろっていない');
+ if(th.length)r.push(th.join('・')+'先生の週休日干渉');
+ return r}
+const pl=(t,code)=>{const f=info(t,code);return f.k==='L'?(f.grade?f.g+'年'+f.u:f.l+' '+ab((f.su&&f.su[t])||f.u)):f.k==='M'?f.u:f.k==='S'?'S（待機）':f.full};
+// いま起きている問題点（グループごと）
+function problemGroups(cc,jm){const G={dup:[],gap:[],tdup:[],jm:[],hol:[],sov:[]};
+ for(let s=0;s<S;s++){
+  cc[s].forEach((n,ci)=>{if(n>1)G.dup.push({s,text:`${CLASSES[ci]}：`+classAt(b,ci,s).map(e=>ab(e.p.u)+'（'+e.p.t.filter(t=>b[t][s].includes(e.code)).map(TN).join('・')+'）').join(' と ')});
+   else if(!n)G.gap.push({s,text:`${CLASSES[ci]}に授業がありません`})});
+  for(let t=0;t<T;t++){const c=b[t][s];const h=c.filter(isHard);
+   if(h.length>1)G.tdup.push({s,t,text:`${TN(t)}先生：`+h.map(k=>pl(t,k)).join(' と ')});
+   if(sShow()&&sAt(t,s)){if(c.some(k=>P[k]))G.sov.push({s,t,text:`${TN(t)}先生：`+c.filter(k=>P[k]).map(k=>pl(t,k)).join('・')+' と S（待機）が重なり'});else if(c.length)G.sov.push({s,t,text:`${TN(t)}先生：S（待機）が授業不可のコマにある`});else if(isHol(t,s))G.sov.push({s,t,text:`${TN(t)}先生：S（待機）が週休日にある`})}
+   if(isHol(t,s)&&holPieces(c).length)G.hol.push({s,t,text:`${TN(t)}先生（週休日：${DAYS[HOL[t]]}）：`+holPieces(c).map(k=>pl(t,k)).join('・')})}
+  for(const code of jm[s]){const p=P[code],pr=p.t.filter(t=>b[t][s].includes(code));G.jm.push({s,t:pr[0],text:`${p.k==='M'?p.u:p.l+' '+ab(p.u)}：${pr.map(TN).join('・')}のみ（全${p.t.length}人）`})}}
+ return G}
+function renderProblems(G){const el=$('problist');
+ const defs=[['dup','クラスの重複','ng'],['gap','クラスの空きコマ','ng'],['tdup','教員の重複（授業不可・会議との重なりを含む）','ng'],['jm','合同・TT・選択・会議の参加者がそろっていない','ng'],['hol','週休日干渉','ng'],['sov','S（待機）の注意（授業との重なりなど）','wn']];
+ const ng=['dup','gap','tdup','jm','hol'].reduce((a,k)=>a+G[k].length,0),wn=G.sov.length;
+ $('psum').innerHTML=ng?`<span class="r">問題 ${ng}件</span>`+(wn?`<span class="w">注意 ${wn}</span>`:''):`<span class="g">問題なし</span>`+(wn?`<span class="w">注意 ${wn}</span>`:'');
+ if(!ng&&!wn){el.innerHTML='<div class="pok">✓ いまの時間割に問題点はありません。</div>';return}
+ let h='';const LIM=30;
+ for(const [k,label,cls] of defs){const L=G[k];if(!L.length)continue;
+  h+=`<div class="pgrp ${cls}"><h5><span class="mk" style="width:18px;height:18px;line-height:18px;font-size:11px;${cls==='wn'?'background:#fef3c7;color:#a16207':'background:#fee2e2;color:var(--ng)'}">${cls==='wn'?'!':'✕'}</span>${label}<span class="n">${L.length}件</span></h5>`+
+   L.slice(0,LIM).map(it=>`<button class="pitem" data-s="${it.s}" data-t="${it.t===undefined?'':it.t}"><b>${slotName(it.s)}</b>${esc(it.text)}</button>`).join('')+(L.length>LIM?`<div class="pmore">ほか ${L.length-LIM}件</div>`:'');
+  if(k==='hol'){const ts=[...new Set(L.map(x=>x.t))];h+=ts.slice(0,6).map(t=>`<button class="btn small" data-holfix="${t}" style="margin:2px 4px 4px 0">${esc(TN(t))}先生の週休日の授業を移す交換案を探す</button>`).join('')}
+  h+='</div>'}
+ el.innerHTML=h;
+ el.querySelectorAll('.pitem').forEach(bt=>bt.onclick=()=>gotoCol(+bt.dataset.s,bt.dataset.t===''?undefined:+bt.dataset.t));
+ el.querySelectorAll('[data-holfix]').forEach(bt=>bt.onclick=()=>{const t=+bt.dataset.holfix,sl=daySlots(HOL[t]);
+  REQ={title:`${TN(t)}先生の週休日（${DAYS[HOL[t]]}）を空ける`,conds:[{label:`${TN(t)}先生の${DAYS[HOL[t]]}曜（週休日）に授業・Sなし`,fn:C.offDay(t,sl)}],focus:{t:[t],s:sl}};
+  $('reqbox').open=true;prog.ui.reqOpen=true;stopSearch();plans=[];planSel=-1;sel=null;render();runSearch()})}
+
+// ===== 表示する先生・学年 =====
+function relTeachers(ctx){const set=new Set(ctx.fT);
+ for(let t=0;t<T;t++)if(b[t]!==init[t]){for(let s=0;s<S;s++)if(b[t][s].join()!==init[t][s].join()){set.add(t);break}}
+ for(let s=0;s<S;s++){for(let t=0;t<T;t++)if(b[t][s].filter(isHard).length>1)set.add(t);
+  for(const code of ctx.jm[s])for(const t of P[code].t)set.add(t);
+  ctx.cc[s].forEach((n,ci)=>{if(n>1)for(const e of classAt(b,ci,s))e.p.t.forEach(u=>set.add(u))})}
+ ctx.markT.forEach(t=>set.add(t));ctx.hintT.forEach(t=>set.add(t));
+ for(let t=0;t<T;t++){if(SL[t]!==SL0[t]&&SL[t].some((v,s)=>v!==SL0[t][s]))set.add(t);if(HOL[t]!==HOL0[t])set.add(t);if(HOL[t]>=0&&daySlots(HOL[t]).some(s=>holPieces(b[t][s]).length))set.add(t)}
+ if(sel){set.add(sel[0]);const p=sel[2]==='S'?null:P[b[sel[0]][sel[1]][sel[2]]];if(p&&p.ci.length)for(let t=0;t<T;t++)if(b[t].some(c=>c.some(k=>P[k]&&P[k].ci.some(ci=>p.ci.includes(ci)))))set.add(t)}
+ return set}
+function visibleTeachers(ctx){const v=prog.ui.tview||'rel',q=($('tq').value||'').trim(),noles=$('tnoles').checked;
+ let rows=range(0,T);
+ if(relOn()&&relCls){const R=new Set(relCls),skipG=LOCK.grade&&!relGrade;  // 固定中の学年一斉（総合・道徳）だけでつながる先生は除く
+  return rows.filter(t=>(sel&&sel[0]===t)||b[t].some(c=>c.some(k=>{const p=P[k];return p&&!(skipG&&p.grade)&&p.ci.some(ci=>R.has(ci))})))}
+ if(q)rows=rows.filter(t=>TN(t).includes(q));
+ else if(v==='rel'){const set=relTeachers(ctx);ctx.relN=set.size;rows=set.size?rows.filter(t=>set.has(t)):rows}
+ else if(v==='dept'){const d=$('tdept').value;rows=rows.filter(t=>TEACHERS[t].subj.split('・').includes(d))}
+ if(!noles&&!q)rows=rows.filter(t=>TEACHERS[t].n>0||ctx.markT.has(t)||(sel&&sel[0]===t));
+ return rows}
+function visibleClasses(ctx){const v=prog.ui.gview||'rel';
+ if(v==='rel'){const gs=new Set();
+  const add=code=>{const p=P[code];if(p)p.c.forEach(c=>gs.add(c[0]))};
+  for(let t=0;t<T;t++)if(b[t]!==init[t])for(let s=0;s<S;s++)if(b[t][s].join()!==init[t][s].join()){b[t][s].forEach(add);init[t][s].forEach(add)}
+  ctx.fT.forEach(t=>{for(let s=0;s<S;s++)if(!ctx.fS.size||ctx.fS.has(s))b[t][s].forEach(add)});
+  if(sel&&sel[2]!=='S')add(b[sel[0]][sel[1]][sel[2]]);
+  return gs.size?CLASSES.filter(c=>gs.has(c[0])):CLASSES}
+ if(v==='0')return CLASSES;return CLASSES.filter(c=>c[0]===v)}
+
+// ===== 描画 =====
+function cellKey(t,s){return t+'_'+s}
+function pieceHTML(t,s,code,i,o){const f=info(t,code),lk=isLocked(code);let cls,inner;
+ if(f.k==='L'){cls='g'+f.g+(isJoint(code)?' jt':'');inner=f.grade?`<b>${f.g}年</b><small>${ab(f.u)}</small>`:`<b>${f.l}</b><small>${ab((f.su&&f.su[t])||f.u)}</small>`;if(isJoint(code))inner+=`<span class="nn">×${f.t.length}</span>`}
+ else if(f.k==='M'){cls='mt';inner=`<b>${f.l}</b>`}
+ else if(f.k==='S'){cls='sv';inner='<b>S</b>'}
+ else if(f.k==='R'){cls='rk';inner='<b>研</b>'}
+ else{cls='bk';inner=`<b>${f.l}</b>`}
+ const tip=f.full+(isJoint(code)?'（'+f.t.map(TN).join('・')+'）':'（'+TN(t)+'先生）')+(lk&&(f.k==='L'||f.k==='M')?' 🔒固定中':'');
+ return `<div class="piece ${cls} ${o.conf?'conflict':''} ${o.gl} ${o.pk?'pick':''} ${lk?'locked':''}" ${lk?'':'draggable="true"'} tabindex="0" role="button" data-i="${i}" title="${esc(tip)}">${inner}</div>`}
+function render(){const tk=reqTask(),st=stats(b),ev=evalTask(tk,b),hasC=tk.conds.length>0,goal=hasC&&ev.every(e=>!e.v);
+ const bad=st.gaps+st.cover+st.tover+st.jmis+st.hol;
+ const cc=range(0,S).map(s=>slotClassCount(b,s)),jm=range(0,S).map(s=>new Set(jointMismatch(b,s)));
+ const probs=range(0,S).map(s=>slotIssues(s,cc[s],jm[s])),probS=new Set(range(0,S).filter(s=>probs[s].length));
+ let nChanged=0;for(let t=0;t<T;t++)if(b[t]!==init[t]||SL[t]!==SL0[t])for(let s=0;s<S;s++)if(b[t][s].join()!==init[t][s].join()||SL[t][s]!==SL0[t][s])nChanged++;
+ // ヘッダ・チェック
+ $('hstat').innerHTML=`<span class="chip ${bad?'r':'g'}">${bad?'解消が必要なコマ '+probS.size+'列':'問題点なし'}</span><span class="chip">元の時間割から変更 ${nChanged}コマ</span><span class="chip">移動 ${hist.length}手</span>`+(REQ?`<span class="chip req">依頼：${esc(REQ.title)} ${goal?'✓':'…'}</span>`:'');
+ renderProblems(problemGroups(cc,jm));
+ $('undo').disabled=!hist.length;
+ // 目印（依頼の条件）
+ const mT=new Set(),mRow=new Set(),markT=new Set(),gT=new Set();ev.forEach(e=>e.m.forEach(m=>{if(m.s===undefined){if(m.t!==undefined){mRow.add(m.t);markT.add(m.t)}}else if(m.t!==undefined){mT.add(cellKey(m.t,m.s));markT.add(m.t);for(const code of b[m.t][m.s])if(P[code])gT.add(m.t+'_'+m.s+'_'+code)}}));
+ const fo=(REQ&&REQ.focus)||{},fT=new Set(fo.t||[]),fS=new Set(fo.s||[]);
+ const hint=new Set(),hintT=new Set();
+ if(planSel>=0&&plans[planSel])plans[planSel].seq.forEach(([x,y,ts])=>ts.forEach(t=>{hint.add(cellKey(t,x));hint.add(cellKey(t,y));hintT.add(t)}));
+ const last=hist.length?hist[hist.length-1]:null,recent=new Set(last?last.cells:[]);
+ const cand={},candN={};if(sel&&showCand()&&sel[2]==='S'){const[t,s]=sel;for(let y=0;y<S;y++){if(y!==s)cand[y]=sCanPlace(t,y)?'fill':'ng'}}
+ else if(sel&&showCand()){const[t,s,i]=sel;for(let y=0;y<S;y++){if(y===s)continue;
+  if(autoMode()){const code=b[t][s][i];const ts=isLocked(code)?null:chainAt(t,s,y);cand[y]=ts?'chain':'ng';if(ts)candN[y]=ts.length}
+  else{const r=check(t,s,i,y,cc[y]);cand[y]=r.ok?r.kind:'ng'}}}
+ const ctx={fT,fS,markT,hintT,cc,jm};
+ const rowsT=visibleTeachers(ctx);
+ const hiddenN=T-rowsT.length;
+ if(relOn()&&relCls){$('tnote').innerHTML=`<span class="relbar">関連授業：${relCls.map(ci=>CLASSES[ci]).join('・')} を受け持つ先生 ${rowsT.length}人<button class="btn small" id="relclear">解除</button></span>`;$('relclear').onclick=()=>{relCls=null;render()}}
+ else $('tnote').textContent=hiddenN?`${rowsT.length}人を表示（${hiddenN}人は非表示）`+((prog.ui.tview||'rel')==='rel'&&!sel&&!$('tq').value&&ctx.relN?'。授業を選ぶと、そのクラスを受け持つ先生も表示します':''):`${T}人すべてを表示`;
+ // 列見出し（解消が必要な列・直前の移動の元/先）
+ const mvBadge=s=>{if(!last||last.x===undefined)return'';if(s===last.x&&s===last.y)return'';return s===last.x?'<i class="mvb from">元</i>':s===last.y?'<i class="mvb to">先</i>':''};
+ const dayHead=range(0,6).map(d=>`<th colspan="${daySlots(d).length}" class="day">${DAYS[d]}曜日</th>`).join('');
+ const head=`<thead><tr><th rowspan="2" class="name">{N}</th>${dayHead}{TOT}</tr><tr>${range(0,S).map(s=>`<th class="per ${per(s)===0?'p0':''} ${probS.has(s)?'colwarn':fS.has(s)?'focus':''}" data-col="${s}" title="${esc(slotName(s)+(probs[s].length?'：'+probs[s].join('／'):''))}">${mvBadge(s)}${per(s)+1}</th>`).join('')}</tr></thead>`;
+ let h='<table class="tt">'+head.replace('{N}','教員').replace('{TOT}','<th rowspan="2" class="tot">授業数<br><small style="font-weight:400">日別</small></th>')+'<tbody>';
+ let prevD=null;
+ rowsT.forEach(t=>{const te=TEACHERS[t],row=b[t],d=deptOf(t);const sep=prevD!==null&&d!==prevD;prevD=d;
+  const dupN=row.filter(c=>c.filter(isHard).length>1).length;
+  h+=`<tr class="${sep?'gsep':''}"><th class="${fT.has(t)?'focus':''} ${mRow.has(t)?'markrow glowrow':dupN?'dupgrow':''}"><b>${esc(te.name)}</b><small>${esc(te.subj)}</small><select class="holsel ${HOL[t]!==HOL0[t]?'chg':''}" data-t="${t}" title="週休日（元データ：${DAYNAME(HOL0[t])}）">${[-1,0,1,2,3,4,5].map(d=>`<option value="${d}" ${HOL[t]===d?'selected':''}>週休 ${DAYNAME(d)}${d===HOL0[t]?'（元）':''}</option>`).join('')}</select>${dupN?`<span class="dupnote">⚠ 重複中</span>`:''}</th>`;
+  row.forEach((cs,s)=>{const o=init[t][s],changed=cs.join()!==o.join(),k=cellKey(t,s),hard=cs.filter(isHard).length;
+   const cls=['slot'];if(per(s)===0)cls.push('p0');if(probS.has(s))cls.push('colwarn');const hol=isHol(t,s),holx=hol&&holPieces(cs).length>0;const hasS=sShow()&&sAt(t,s),sChg=SL[t][s]!==SL0[t][s];if(sEdit()&&!cs.length&&!hasS&&!hol)cls.push('sadd');if(hol)cls.push('hol');if(holx)cls.push('holx');
+   if(changed)cls.push(cs.some(isBusy)?'changed':'vacated');if(recent.has(k))cls.push('recent');if(hard>1)cls.push('split');
+   if(mT.has(k))cls.push('mark');if(hint.has(k))cls.push('hint');
+   if(sel&&sel[0]===t&&cand[s])cls.push('cand-'+cand[s]);
+   else if(!probS.has(s)){if(fT.has(t)&&fS.has(s))cls.push('fboth');else if(fS.has(s)&&fT.has(t))cls.push('fcol');else if(fT.has(t))cls.push('frow')}
+   const pcs=cs.map((code,i)=>{const p=P[code];
+    const conf=(isHard(code)&&(hard>1||(p&&p.ci.some(ci=>cc[s][ci]>1))||(isJoint(code)&&jm[s].has(code))))||(hol&&!!p);
+    const pk=sel&&sel[0]===t&&sel[1]===s&&sel[2]===i,gl=gT.has(t+'_'+s+'_'+code)?'glow':conf?'glowA':'';
+    return pieceHTML(t,s,code,i,{conf,gl,pk})}).join('')+(hasS?`<div class="piece sv ${sel&&sel[0]===t&&sel[1]===s&&sel[2]==='S'?'pick':''} ${cs.length?'glowA':''}" draggable="true" tabindex="0" role="button" data-i="S" title="S（待機）${sEdit()?'：クリックで削除':'：授業のないコマへ移せます'}"><b>S</b></div>`:'');
+   if(hasS&&cs.some(k=>P[k]))cls.push('swarn');if(sChg&&!changed&&sShow())cls.push(hasS?'changed':'vacated');
+   const ol=changed?`<span class="orig">元:${o.length?o.map(c=>info(t,c).l).join('・'):(SL0[t][s]?'S':'空き')}</span>`:(sChg&&sShow()?`<span class="orig">元:${SL0[t][s]?'S':'空き'}</span>`:'');
+   h+=`<td class="${cls.join(' ')}" data-t="${t}" data-s="${s}">${candN[s]&&sel&&sel[0]===t?`<span class="cn">${candN[s]}人</span>`:''}<div class="pieces">${pcs||(hol?'<span class="holmark">休</span>':'<span class="dash" style="margin:auto">–</span>')}</div>${ol}${holx?'<span class="holb">週休日</span>':''}</td>`});
+  const loads=range(0,6).map(d=>tLoad(b,t,d));
+  h+=`<td class="tot">${loads.reduce((a,c)=>a+c,0)}<small>${loads.join('·')}</small></td></tr>`});
+ if(!rowsT.length)h+=`<tr><td colspan="${S+2}" style="height:48px;color:#5b6b80">該当する先生がいません。</td></tr>`;
+ h+='</tbody>';if(sShow())h+=`<tfoot><tr><th>S人数（全員）</th>${range(0,S).map(s=>{let n=0;for(let t=0;t<T;t++)n+=SL[t][s];return `<td class="scnt">${n||''}</td>`}).join('')}<td class="scnt"></td></tr></tfoot>`;
+ $('teachers').innerHTML=h+'</table>';
+ // クラス表
+ const rowsC=visibleClasses(ctx);
+ h='<table class="tt">'+head.replace('{N}','クラス').replace('{TOT}','<th rowspan="2" class="tot"></th>')+'<tbody>';
+ const selCls=sel&&sel[2]!=='S'&&P[b[sel[0]][sel[1]][sel[2]]]?P[b[sel[0]][sel[1]][sel[2]]].c:[];let prevG=null;
+ const IDX=range(0,S).map(s=>{const m=Array.from({length:CLASSES.length},()=>[]),seen=new Set();for(let t=0;t<T;t++)for(const code of b[t][s]){const p=P[code];if(!p||seen.has(code))continue;seen.add(code);for(const ci of p.ci)m[ci].push({t,code,p})}return m});
+ rowsC.forEach(c=>{const ci=CI[c],sep=prevG!==null&&c[0]!==prevG;prevG=c[0];
+  h+=`<tr class="${sep?'gsep':''}"><th class="${selCls.includes(c)?'focus':''}"><b>${c}</b></th>`;
+  for(let s=0;s<S;s++){const es=IDX[s][ci],cls=[];if(per(s)===0)cls.push('p0');if(probS.has(s))cls.push('colwarn');
+   if(!es.length){cls.push('empty','pulse');h+=`<td class="${cls.join(' ')}">空き</td>`;continue}
+   if(es.length>1)cls.push('split');
+   if(es.some(e=>hint.has(cellKey(e.t,s))))cls.push('hint');
+   h+=`<td class="${cls.join(' ')}"><div class="pieces">${es.map(e=>{const half=isJoint(e.code)&&jm[s].has(e.code);
+    const present=e.p.t.filter(t=>b[t][s].includes(e.code));
+    const who=e.p.grade?'学年一斉':present.length>1?TN(present[0])+'ほか'+(present.length-1):TN(present[0]||e.t);
+    const tdup=present.some(t=>b[t][s].filter(isHard).length>1),thol=present.some(t=>isHol(t,s));
+    const gl=(half||es.length>1||tdup||thol)?'glowA':'';
+    const tip=e.p.full+'（'+e.p.t.map(t=>TN(t)+(e.p.su&&e.p.su[t]&&e.p.su[t]!==e.p.u?':'+e.p.su[t]:'')).join('・')+'）';
+    return `<div class="cpiece ${half?'half':'g'+e.p.g} ${gl}" data-t="${present[0]!==undefined?present[0]:e.t}" data-s="${s}" data-code="${e.code}" title="${esc(tip)}"><b>${ab(e.p.u)}</b><small>${half?'⚠そろわず':thol?'⚠週休日':tdup?'⚠'+esc(who):esc(who)}</small></div>`}).join('')}</div></td>`}
+  h+='<td class="tot"></td></tr>'});
+ $('groups').innerHTML=h+'</tbody></table>';
+ $('history').innerHTML=hist.map(v=>`<li>${esc(v.text)}</li>`).join('');$('history').scrollTop=1e9;
+ $('fsum').innerHTML=`<span class="${bad?'r':'g'}">${bad?'要解消 '+probS.size+'列':'矛盾なし'}</span><span>変更 ${nChanged}</span>`;
+ renderReqCur(ev,goal,st);renderPlans();if($('reqbox').open&&!document.activeElement.closest('#builder'))renderBuilder();
+ prog.board=b===INIT?null:b;prog.sl=sChanged()?SL.map(r=>r.join('')):null;store.save(prog);if(typeof placeProb==='function')placeProb();
+ bind()}
+function gotoCol(s,t){const th=document.querySelector(`#teachers th[data-col="${s}"]`);if(!th)return;
+ const td=t!==undefined?document.querySelector(`#teachers td.slot[data-t="${t}"][data-s="${s}"]`):null;
+ (td||th).scrollIntoView({block:'center',inline:'center',behavior:'smooth'});if(td){td.parentElement.classList.add('rowflash');setTimeout(()=>td.parentElement.classList.remove('rowflash'),1400)}
+ const els=[...document.querySelectorAll(`th[data-col="${s}"],#teachers td[data-s="${s}"]`)];els.forEach(e=>e.classList.add('flash'));setTimeout(()=>els.forEach(e=>e.classList.remove('flash')),1400)}
+
+function bind(){
+ document.querySelectorAll('#teachers .holsel').forEach(el=>{el.onclick=e=>e.stopPropagation();el.onchange=()=>{const t=+el.dataset.t,d=+el.value;HOL[t]=d;saveHol();
+  const n=d>=0?daySlots(d).filter(s=>holPieces(b[t][s]).length).length:0;
+  msg(`${TN(t)}先生の週休日を「${DAYNAME(d)}」に変更しました${d===HOL0[t]?'（元データどおり）':''}。`+(n?`${DAYS[d]}曜の授業・S ${n}コマが週休日干渉になっています。問題点パネルから交換案を探せます。`:''),n?'warn':'info');plans=[];planSel=-1;render()}});
+ document.querySelectorAll('#teachers td.slot').forEach(el=>{const t=+el.dataset.t,s=+el.dataset.s;
+  el.onclick=()=>{if(sel&&sel[0]===t&&sel[1]!==s)doMove(sel[0],sel[1],sel[2],s);else if(sel){sel=null;msg('');render()}
+   else if(sEdit()&&sCanPlace(t,s)){const sb=SL;setS(t,s,1);pushHist(b,`${TN(t)}先生　S（待機）を追加：${slotName(s)}`,[t+'_'+s],undefined,undefined,sb);msg(`${TN(t)}先生の${slotName(s)}にSを追加しました。`,'info');render()}};
+  el.ondragover=e=>{if(drag&&drag[0]===t){e.preventDefault();e.dataTransfer.dropEffect='move'}};
+  el.ondrop=e=>{e.preventDefault();if(drag&&drag[0]===t){const d=drag;drag=null;doMove(d[0],d[1],d[2],s)}};
+  el.querySelectorAll('.piece').forEach(p=>{const i=+p.dataset.i;
+   const isS=p.dataset.i==='S',ii=isS?'S':i;
+   p.onclick=e=>{e.stopPropagation();if(sel&&sel[0]===t&&sel[1]!==s){doMove(sel[0],sel[1],sel[2],s);return}
+    if(sel&&sel[0]===t&&sel[1]===s&&sel[2]===ii){sel=null;msg('');render();return}
+    if(isS){if(sEdit()){const sb=SL;setS(t,s,0);pushHist(b,`${TN(t)}先生　S（待機）を削除：${slotName(s)}`,[t+'_'+s],undefined,undefined,sb);msg(`${TN(t)}先生の${slotName(s)}のSを削除しました。`,'info');render();return}
+     sel=[t,s,'S'];msg(`${TN(t)}先生のS（待機）（${slotName(s)}）を選択中。授業のないコマ（緑の点線）をクリックすると移せます。`,'info');render();return}
+    const code=b[t][s][i];if(isLocked(code)){const p=P[code];if(relOn()&&p&&p.ci.length){relCls=p.ci.slice();relGrade=!!p.grade;render()}msg('🔒 「'+esc(info(t,code).full)+'」は固定されていて動かせません。'+(relOn()&&p&&p.ci.length?'（関連授業の表示だけ切り替えました）':''),'warn');return}
+    sel=[t,s,i];setRel(t,s,i);msg(`${TN(t)}先生の「${esc(info(t,code).full)}」（${slotName(s)}）を選択中。移動先をクリックしてください。`+(autoMode()?'緑の点線は、まとめて入れ替えられるコマ（数字は動く先生の人数）です。':'緑の点線は移すとクラスの空きが埋まるコマ、灰色の点線は一時的に重ねて置けるコマです。'),'info');render()};
+   p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.click()}};
+   p.ondragstart=e=>{if(isS){if(sEdit()){e.preventDefault();return}drag=[t,s,'S'];e.dataTransfer.setData('text/plain','S');e.dataTransfer.effectAllowed='move';
+     if(showCand())document.querySelectorAll(`#teachers td.slot[data-t="${t}"]`).forEach(td=>{const y=+td.dataset.s;if(y!==s)td.classList.add(sCanPlace(t,y)?'cand-fill':'cand-ng')});return}
+    const code=b[t][s][i];if(isLocked(code)){e.preventDefault();return}drag=[t,s,i];e.dataTransfer.setData('text/plain',drag.join(','));e.dataTransfer.effectAllowed='move';
+    if(showCand()){const cc=range(0,S).map(y=>slotClassCount(b,y));document.querySelectorAll(`#teachers td.slot[data-t="${t}"]`).forEach(td=>{const y=+td.dataset.s;if(y===s)return;
+     if(autoMode()){td.classList.add(chainAt(t,s,y)?'cand-chain':'cand-ng')}else{const r=check(t,s,i,y,cc[y]);td.classList.add('cand-'+(r.ok?r.kind:'ng'))}})}};
+   p.ondragend=()=>{drag=null;document.querySelectorAll('#teachers td.slot').forEach(td=>td.classList.remove('cand-fill','cand-over','cand-join','cand-chain','cand-ng'))}})});
+ document.querySelectorAll('#groups .cpiece').forEach(el=>el.onclick=()=>{const t=+el.dataset.t,s=+el.dataset.s,i=b[t][s].indexOf(el.dataset.code);if(i<0)return;
+  if(sel&&sel[0]===t&&sel[1]===s&&sel[2]===i){sel=null;render();return}
+  if(isLocked(b[t][s][i])){msg('🔒 「'+esc(info(t,b[t][s][i]).full)+'」は固定されていて動かせません。','warn');return}
+  sel=[t,s,i];setRel(t,s,i);msg(`${TN(t)}先生の「${esc(info(t,b[t][s][i]).full)}」（${slotName(s)}）を選択中。教員別の表で移動先をクリックしてください。`,'info');render();
+  const td=document.querySelector(`#teachers td.slot[data-t="${t}"][data-s="${s}"]`);if(td)td.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})})}
+
+$('undo').onclick=undo;
+const holChanged=()=>HOL.some((d,t)=>d!==HOL0[t]);
+function atInitial(){return b===INIT&&!sChanged()&&!holChanged()}
+$('reset').onclick=()=>{if(atInitial()){msg('すでに初期状態（ver4.0）です。','info');return}if(!confirmReset())return;
+ stopSearch();pushHist(b,'初期状態に戻す（授業・S・週休日）',[],undefined,undefined,SL,HOL.slice());
+ b=INIT;SL=SL0;HOL0.forEach((d,t)=>HOL[t]=d);saveHol();REQ=null;relCls=null;sel=null;plans=[];planSel=-1;
+ msg('初期状態（2026年度 時間割 ver4.0）に戻しました。授業・S・週休日がすべて元どおりです。「1手戻す」で直前の状態に戻せます。','info');render()};
+let resetArmed=0;
+function confirmReset(){const now=Date.now();if(now-resetArmed<4000)return true;resetArmed=now;msg('もう一度「初期状態に戻す」を押すと、授業・S・週休日の変更をすべて取り消します（あとから「1手戻す」で戻せます）。','warn');return false}
+
+// ===== JSON の保存・読み込み =====
+const FMT='jikanwari-tool-state';
+function dataFingerprint(){let h=2166136261;const str=JSON.stringify([TEACHERS.map(t=>t.name),DATA.B]);for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
+const FP=dataFingerprint();
+function exportState(){
+ const board={},sMap={},hol={};
+ for(let t=0;t<T;t++){const name=TN(t);
+  if(b[t]!==INIT[t]&&b[t].some((c,s)=>c.join()!==INIT[t][s].join()))board[name]=b[t].map(c=>c.slice());
+  if(SL[t].some((v,s)=>v!==SL0[t][s]))sMap[name]=range(0,S).filter(s=>SL[t][s]).map(slotName);
+  if(HOL[t]!==HOL0[t])hol[name]=HOL[t]<0?'なし':DAYS[HOL[t]]}
+ const st=stats(b);
+ return {format:FMT,version:1,source:'2026年度 時間割 ver4.0',fingerprint:FP,savedAt:new Date().toISOString(),
+  summary:{changedTeachers:Object.keys(board).length,sChangedTeachers:Object.keys(sMap).length,holidayChanges:Object.keys(hol).length,problems:st.gaps+st.cover+st.tover+st.jmis+st.hol},
+  note:'board：授業の配置が初期から変わった先生だけ（先生名→34コマ分。コマの順は 月1〜金6・土1〜4、中身は授業ID）。s：Sの配置が変わった先生のSのあるコマ。holiday：週休日を変えた先生。',
+  board,s:sMap,holiday:hol,
+  settings:{lockMeet:LOCK.meet,lockGrade:LOCK.grade},
+  history:hist.map(v=>v.text)}}
+$('jsonOut').onclick=()=>{const st=exportState(),txt=JSON.stringify(st,null,1);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=`時間割_作業データ_${stamp()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+ msg(`作業状態をJSONで保存しました（授業の変更 ${st.summary.changedTeachers}人・Sの変更 ${st.summary.sChangedTeachers}人・週休日の変更 ${st.summary.holidayChanges}人）。`,'info')};
+function importState(obj){
+ if(!obj||obj.format!==FMT)throw new Error('このツールで保存したJSONファイルではありません。');
+ const nameIdx={};TEACHERS.forEach((t,i)=>nameIdx[t.name]=i);
+ const slotIdx={};range(0,S).forEach(s=>slotIdx[slotName(s)]=s);
+ const warn=[];
+ // 授業の配置
+ const nb=INIT.slice();
+ for(const name in (obj.board||{})){const t=nameIdx[name];if(t===undefined){warn.push(`先生「${name}」が見つからないため、その行は読み込みませんでした`);continue}
+  const row=obj.board[name];if(!Array.isArray(row)||row.length!==S)throw new Error(`${name}先生の行のコマ数が ${S} ではありません。`);
+  nb[t]=row.map((c,s)=>{if(!Array.isArray(c))throw new Error(`${name}先生の${slotName(s)}の形式が正しくありません。`);
+   return c.filter(code=>{if(code==='※'||code==='＊')return true;const p=P[code];if(p&&p.t.includes(t))return true;warn.push(`${name}先生の${slotName(s)}の「${code}」は不明な授業のため除きました`);return false})})}
+ // 授業の数の整合性（各授業が担当の先生の行にちょうど1回ずつあるか）
+ const cnt={};for(let t=0;t<T;t++)for(const c of nb[t])for(const code of c)if(P[code])cnt[t+':'+code]=(cnt[t+':'+code]||0)+1;
+ let missing=0,extra=0;for(const id in P)for(const t of P[id].t){const n=cnt[t+':'+id]||0;if(n===0)missing++;if(n>1)extra+=n-1}
+ if(missing||extra)warn.push(`授業の数が元データと合いません（不足 ${missing}・重複 ${extra}）。データが古いか、手で編集された可能性があります`);
+ // S
+ const nsl=SL0.slice();
+ for(const name in (obj.s||{})){const t=nameIdx[name];if(t===undefined){warn.push(`先生「${name}」が見つからないため、Sを読み込みませんでした`);continue}
+  const r=new Array(S).fill(0);for(const sn of obj.s[name]){const s=slotIdx[sn];if(s===undefined)warn.push(`${name}先生のS「${sn}」は不明なコマです`);else r[s]=1}nsl[t]=r}
+ // 週休日
+ const nhol=HOL0.slice();
+ for(const name in (obj.holiday||{})){const t=nameIdx[name];if(t===undefined){warn.push(`先生「${name}」が見つからないため、週休日を読み込みませんでした`);continue}
+  const v=obj.holiday[name],d=v==='なし'?-1:DAYS.indexOf(v);if(d<-1||(d<0&&v!=='なし'))warn.push(`${name}先生の週休日「${v}」は不明です`);else nhol[t]=d}
+ if(obj.fingerprint&&obj.fingerprint!==FP)warn.unshift('保存したときと元データ（時間割 ver4.0）が異なります。内容を確認してください');
+ return{nb,nsl,nhol,warn,settings:obj.settings||{},savedAt:obj.savedAt}}
+function loadJSONText(txt,fname){let r;
+ try{r=importState(JSON.parse(txt))}catch(e){msg('JSONを読み込めませんでした：'+esc(e.message||String(e)),'warn');return}
+ stopSearch();pushHist(b,`JSONを読み込み（${fname||'ファイル'}）`,[],undefined,undefined,SL,HOL.slice());
+ b=r.nb.every((row,t)=>row===INIT[t])?INIT:r.nb;SL=r.nsl.every((row,t)=>row===SL0[t])?SL0:r.nsl;r.nhol.forEach((d,t)=>HOL[t]=d);saveHol();
+ if(typeof r.settings.lockMeet==='boolean'){LOCK.meet=r.settings.lockMeet;$('lockMeet').checked=LOCK.meet;prog.ui.lockMeet=LOCK.meet}
+ if(typeof r.settings.lockGrade==='boolean'){LOCK.grade=r.settings.lockGrade;$('lockGrade').checked=LOCK.grade;prog.ui.lockGrade=LOCK.grade}
+ REQ=null;relCls=null;sel=null;plans=[];planSel=-1;
+ const when=r.savedAt?new Date(r.savedAt).toLocaleString('ja-JP'):'';
+ msg(`${esc(fname||'JSON')}${when?'（'+when+' 保存）':''}を読み込みました。「1手戻す」で読み込み前に戻せます。`+(r.warn.length?'<br>⚠ '+r.warn.slice(0,5).map(esc).join('<br>⚠ ')+(r.warn.length>5?`<br>ほか ${r.warn.length-5}件`:''):''),r.warn.length?'warn':'info');render()}
+$('jsonIn').onclick=()=>{$('jsonFile').value='';$('jsonFile').click()};
+$('jsonFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>loadJSONText(rd.result,f.name);rd.onerror=()=>msg('ファイルを読み込めませんでした。','warn');rd.readAsText(f)};
+let dragDepth=0;
+const isFileDrag=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+window.addEventListener('dragenter',e=>{if(isFileDrag(e)){dragDepth++;document.body.classList.add('dropping')}});
+window.addEventListener('dragleave',e=>{if(isFileDrag(e)&&--dragDepth<=0){dragDepth=0;document.body.classList.remove('dropping')}});
+window.addEventListener('dragover',e=>{if(isFileDrag(e))e.preventDefault()});
+window.addEventListener('drop',e=>{if(!isFileDrag(e))return;e.preventDefault();dragDepth=0;document.body.classList.remove('dropping');
+ const f=[...e.dataTransfer.files].find(f=>/\.json$/i.test(f.name)||f.type==='application/json');if(!f){msg('JSONファイルをドロップしてください。','warn');return}
+ const rd=new FileReader();rd.onload=()=>loadJSONText(rd.result,f.name);rd.readAsText(f)});
+
+// ===== 依頼と交換案 =====
+function renderReqCur(ev,goal,st){const el=$('reqcur');
+ if(!REQ){el.innerHTML='';return}
+ el.innerHTML=`<div class="box"><h4>いまの依頼</h4><ul id="conds">${ev.map(e=>`<li class="${e.v?'ng':'ok'}"><span class="mk">${e.v?'✕':'✓'}</span>${esc(e.label)}<span class="val">${e.v?'あと '+e.v:'達成'}${e.now?'（現在 '+e.now+'）':''}</span></li>`).join('')}</ul>
+ <div class="toolbar" style="margin-top:8px"><button class="btn primary" id="search">${searching?'■ 探索を止める':'交換案を探す'}</button><button class="btn" id="reqclear">依頼を解除</button>${goal&&st.ok?'<span style="color:var(--ok);font-weight:700;font-size:13px">✓ 依頼を満たし、空き・重複もありません</span>':''}</div></div>`;
+ $('search').onclick=()=>{if(searching){stopSearch();msg('探索を中止しました。','info');return}runSearch()};
+ $('reqclear').onclick=()=>{stopSearch();REQ=null;plans=[];planSel=-1;msg('');render()}}
+function renderReq(){const tk=reqTask(),ev=evalTask(tk,b);renderReqCur(ev,tk.conds.length&&ev.every(e=>!e.v),stats(b))}
+function runSearch(){if(!REQ)return;const tk=REQ;
+ if(score(tk,b)===0){msg('いまの時間割は、すでに依頼の条件を満たしています。','info');return}
+ const st=stats(b);if(!st.ok){msg('いまの時間割に重複・空き・そろっていない授業があります。交換案はそれらがない状態から探します（週休日干渉は残っていても探せます）。オレンジの列を解消するか「1手戻す」で整えてから押してください。','warn');return}
+ const base=b,g=solveGen(tk,base,{depth:7,beam:60,max:6}),job={cancel:false},t0=Date.now();searching=job;
+ plans=[];planSel=-1;renderPlans();renderReq();
+ const step=()=>{if(job.cancel)return;const t1=Date.now();let r;
+  while(Date.now()-t1<40){r=g.next();if(r.done)break}
+  const res=r.value||{};
+  if(!r.done&&Date.now()-t0<20000){msg(`交換案を探しています…（${res.depthDone||0}回目の入れ替えまで確認・${res.states||0}通り／見つかった案 ${res.sols?res.sols.length:0}）`,'info');setTimeout(step,0);return}
+  searching=null;
+  const sols=finishSols(base,res.sols||[],6);plans=sols;planBase=base;
+  if(!sols.length)msg(`${Date.now()-t0>=20000?'時間内に':''}交換案が見つかりませんでした（入れ替え${res.depthDone||0}回まで探索）。会議や学年一斉の固定を外すか、依頼を分けて試してください。`,'warn');
+  else msg(`交換案が ${sols.length} 件見つかりました。巻き込まれる先生が少ない順に並んでいます。`,'info');
+  render()};
+ setTimeout(step,10)}
+function renderPlans(){const el=$('plans');if(!plans.length){el.innerHTML='';return}
+ el.innerHTML='<div class="sub" style="margin:0"><b>交換案</b>（「表示」で紫の枠、「適用」で時間割に反映）</div>'+plans.map((p,i)=>`<div class="plan ${i===planSel?'on':''}"><div class="ph"><b>案${i+1}</b><span>入れ替え ${p.seq.length}回・影響する先生 ${p.ct}人・授業の移動 ${p.mv}</span><span class="spacer"></span><button class="btn small" data-show="${i}">${i===planSel?'表示をやめる':'表示'}</button><button class="btn small primary" data-apply="${i}">適用</button></div><ol>${p.seq.map(([x,y,ts])=>`<li>${slotName(x)} ⇄ ${slotName(y)}：${ts.map(TN).join('・')}</li>`).join('')}</ol></div>`).join('');
+ el.querySelectorAll('[data-show]').forEach(bt=>bt.onclick=()=>{const i=+bt.dataset.show;planSel=planSel===i?-1:i;render()});
+ el.querySelectorAll('[data-apply]').forEach(bt=>bt.onclick=()=>{const i=+bt.dataset.apply,p=plans[i];
+  if(b!==planBase){msg('交換案を探したあとに時間割が変わっています。もう一度「交換案を探す」を押してください。','warn');return}
+  p.seq.forEach(([x,y,ts],k)=>{const before=b;b=applySwap(b,[x,y,ts]);hist.push({before,sBefore:SL,text:`［案${i+1}-${k+1}］${slotName(x)} ⇄ ${slotName(y)}：${ts.map(TN).join('・')}先生`,cells:ts.flatMap(u=>[u+'_'+x,u+'_'+y]),x,y})});
+  plans=[];planSel=-1;sel=null;msg(`案${i+1}を適用しました（入れ替え${p.seq.length}回）。`,'info');render()})}
+function renderBuilder(){const el=$('builder');
+ const cb=prog.ui.cb=prog.ui.cb||{kind:'free',t:TEACHERS.findIndex(t=>t.n>0),slots:[],ts:[],s:0,dept:DEPTS[1]||DEPTS[0]};
+ const tsel=(id,val)=>`<select id="${id}">${DEPTS.map(d=>`<optgroup label="${esc(d)}">`+range(0,T).filter(t=>deptOf(t)===d&&TEACHERS[t].n>0).map(t=>`<option value="${t}" ${t===val?'selected':''}>${esc(TN(t))}</option>`).join('')+'</optgroup>').join('')}</select>`;
+ const holNote=HOL[cb.t]>=0?`（週休日：${DAYS[HOL[cb.t]]}）`:'';
+ let h=`<div id="builder-in"><div class="row"><span class="seg" id="cbkind"><button data-v="free" class="${cb.kind==='free'?'on':''}">先生の授業を空ける（振替・出張・時短）</button><button data-v="meet" class="${cb.kind==='meet'?'on':''}">複数の先生を同じコマで空ける（会議）</button></span></div>`;
+ if(cb.kind==='free'){
+  h+=`<div class="row">先生 ${tsel('cbt',cb.t)} <span class="sub" style="margin:0">${holNote} 空けたいコマをクリック（灰色＝授業あり、斜線＝授業不可・週休日）</span></div><div class="row"><div class="slotpick"><span></span>${range(0,6).map(p=>`<span>${p+1}限</span>`).join('')}`;
+  for(let d=0;d<6;d++){h+=`<span>${DAYS[d]}</span>`;for(let p=0;p<6;p++){const s=SLOTS.findIndex(o=>o.d===d&&o.p===p);if(s<0){h+='<span></span>';continue}
+   const c=b[cb.t][s],ls=c.some(isLesson),x=c.some(k=>k!=='S'&&!P[k])||isHol(cb.t,s),on=cb.slots.includes(s);
+   h+=`<button data-s="${s}" class="${ls?'ls':''} ${x?'x':''} ${on?'on':''}" title="${slotName(s)}：${esc(c.map(k=>info(cb.t,k).full).join('・')||'空き')}">${ls?esc(c.filter(isLesson).map(k=>P[k].l).join('')):x?'×':''}</button>`}}
+  h+=`</div><div style="display:flex;flex-direction:column;gap:4px">${range(0,6).map(d=>`<button class="btn small" data-day="${d}">${DAYS[d]}曜を終日</button>`).join('')}</div><div style="display:flex;flex-direction:column;gap:4px"><button class="btn small" data-per="0">毎日1限</button><button class="btn small" data-per="5">毎日6限</button><button class="btn small" data-clear="1">選択を解除</button></div></div>`}
+ else{
+  h+=`<div class="row">教科 <select id="cbdept">${DEPTS.map(d=>`<option ${d===cb.dept?'selected':''}>${esc(d)}</option>`).join('')}<option value="*" ${cb.dept==='*'?'selected':''}>すべての先生</option></select>　コマ <select id="cbs">${range(0,S).map(s=>`<option value="${s}" ${s===cb.s?'selected':''}>${slotName(s)}</option>`).join('')}</select></div>
+  <div class="tpick">${range(0,T).filter(t=>TEACHERS[t].n>0&&(cb.dept==='*'||TEACHERS[t].subj.split('・').includes(cb.dept))).map(t=>{const c=b[t][cb.s];const busy=c.filter(k=>P[k]).map(k=>P[k].l).join('');return `<label><input type="checkbox" data-t="${t}" ${cb.ts.includes(t)?'checked':''}> ${esc(TN(t))}<span style="color:#8a98ab"> ${busy?esc(busy):'空'}</span></label>`}).join('')}</div>
+  <div class="sub" style="margin:4px 0 0">選択中：${cb.ts.length?cb.ts.map(TN).map(esc).join('・'):'（なし）'}</div>`}
+ h+=`<div class="row"><button class="btn primary" id="cbgo">この依頼で交換案を探す</button><span class="sub" style="margin:0">いまの時間割から探します</span></div></div>`;
+ el.innerHTML=h;
+ el.querySelectorAll('#cbkind button').forEach(bt=>bt.onclick=()=>{cb.kind=bt.dataset.v;store.save(prog);renderBuilder()});
+ if(cb.kind==='free'){$('cbt').onchange=e=>{cb.t=+e.target.value;cb.slots=[];store.save(prog);renderBuilder()};
+  el.querySelectorAll('.slotpick button').forEach(bt=>bt.onclick=()=>{const s=+bt.dataset.s;cb.slots=cb.slots.includes(s)?cb.slots.filter(x=>x!==s):[...cb.slots,s];renderBuilder()});
+  el.querySelectorAll('[data-day]').forEach(bt=>bt.onclick=()=>{cb.slots=daySlots(+bt.dataset.day);renderBuilder()});
+  el.querySelectorAll('[data-per]').forEach(bt=>bt.onclick=()=>{cb.slots=periodSlots(+bt.dataset.per);renderBuilder()});
+  el.querySelector('[data-clear]').onclick=()=>{cb.slots=[];renderBuilder()}}
+ else{$('cbdept').onchange=e=>{cb.dept=e.target.value;renderBuilder()};$('cbs').onchange=e=>{cb.s=+e.target.value;renderBuilder()};
+  el.querySelectorAll('.tpick input').forEach(i=>i.onchange=()=>{const t=+i.dataset.t;cb.ts=i.checked?[...new Set([...cb.ts,t])]:cb.ts.filter(x=>x!==t);renderBuilder()})}
+ $('cbgo').onclick=()=>{
+  if(cb.kind==='free'){if(!cb.slots.length){msg('空けたいコマを選んでください。','warn');return}const sl=[...cb.slots].sort((a,b)=>a-b),d=slotsDesc(sl),t=cb.t;
+   REQ={title:`${TN(t)}先生の${d}を空ける`,conds:[{label:`${TN(t)}先生の${d}が授業なし`,fn:C.free(t,sl)}],focus:{t:[t],s:sl}}}
+  else{if(cb.ts.length<2){msg('先生を2人以上選んでください。','warn');return}const s=cb.s,ts=[...cb.ts];
+   REQ={title:`${ts.length}人の打合せを${slotName(s)}に`,conds:[{label:`${ts.map(TN).join('・')}先生が${slotName(s)}に空き`,fn:C.allFree(ts,s)}],focus:{t:ts,s:[s]}}}
+  store.save(prog);stopSearch();plans=[];planSel=-1;sel=null;render();runSearch()}}
+
+// ===== CSV 書き出し =====
+function cellText(t,cell,hasS){if(hasS)cell=cell.concat(['S']);return cell.length?cell.map(code=>{const f=info(t,code);return f.k==='L'?(f.grade?f.g+'年'+f.u:f.l+' '+((f.su&&f.su[t])||f.u)):f.k==='M'?f.u:code==='S'?'S':code==='研'?'＊＊＊':code==='＊'?'*':'※'}).join(' / '):'（空き）'}
+function download(name,rows){const csv='﻿'+rows.map(r=>r.map(v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const stamp=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')};
+$('export').onclick=()=>{const rows=[['教員','教科','コマ','変更前','変更後']];
+ for(let t=0;t<T;t++)for(let s=0;s<S;s++)if(b[t][s].join()!==INIT[t][s].join()||SL[t][s]!==SL0[t][s])rows.push([TN(t),TEACHERS[t].subj,slotName(s),cellText(t,INIT[t][s],SL0[t][s]),cellText(t,b[t][s],SL[t][s])]);
+ for(let t=0;t<T;t++)if(HOL[t]!==HOL0[t])rows.push([TN(t),TEACHERS[t].subj,'週休日',DAYNAME(HOL0[t]),DAYNAME(HOL[t])]);
+ if(rows.length===1){msg('元の時間割からの変更はありません。','info');return}
+ const st=stats(b);download(`時間割_変更一覧_${stamp()}.csv`,rows);msg(`変更一覧（${rows.length-1}件）を書き出しました。`+(st.ok?'':'<br>※ まだ解消が必要なコマが残っています。'),st.ok?'info':'warn')};
+$('exportAll').onclick=()=>{const rows=[['教員',...range(0,S).map(slotName)]];
+ for(let t=0;t<T;t++){const r1=[TN(t)],r2=[''];for(let s=0;s<S;s++){const c=SL[t][s]?b[t][s].concat(['S']):b[t][s];
+  r1.push(c.map(code=>{const f=info(t,code);return f.k==='L'?f.g+((f.su&&f.su[t])||f.u):code==='S'||code==='研'||f.k==='M'?'':code==='＊'?'*':'※'}).join(' / '));
+  r2.push(c.length?c.map(code=>{const f=info(t,code);return f.k==='L'?(f.grade?'':f.l):f.k==='M'?f.u:code==='S'?'S':code==='＊'?'*':'※'}).join(' / '):isHol(t,s)?'＊＊＊':'')}
+  rows.push(r1,r2)}
+ download(`時間割_教員別_${stamp()}.csv`,rows);msg('いまの教員別時間割を書き出しました（Excelで開けます）。','info')};
+
+// ===== 表示切替 =====
+$('cand').onchange=render;$('pair').onchange=render;$('auto').onchange=()=>{prog.ui.auto=$('auto').checked;store.save(prog);sel=null;render()};
+$('glow').onchange=()=>{document.body.classList.toggle('noglow',!$('glow').checked);prog.ui.glow=$('glow').checked;store.save(prog)};
+$('lockMeet').onchange=()=>{LOCK.meet=$('lockMeet').checked;prog.ui.lockMeet=LOCK.meet;store.save(prog);sel=null;render()};
+$('lockGrade').onchange=()=>{LOCK.grade=$('lockGrade').checked;prog.ui.lockGrade=LOCK.grade;store.save(prog);sel=null;render()};
+$('tdept').innerHTML=DEPTS.map(d=>`<option>${esc(d)}</option>`).join('');
+function syncSeg(){document.querySelectorAll('#tview button').forEach(x=>x.classList.toggle('on',x.dataset.v===(prog.ui.tview||'rel')));$('tdept').disabled=(prog.ui.tview||'rel')!=='dept';
+ document.querySelectorAll('#gview button').forEach(x=>x.classList.toggle('on',x.dataset.v===(prog.ui.gview||'rel')))}
+document.querySelectorAll('#tview button').forEach(bt=>bt.onclick=()=>{prog.ui.tview=bt.dataset.v;store.save(prog);syncSeg();render()});
+document.querySelectorAll('#gview button').forEach(bt=>bt.onclick=()=>{prog.ui.gview=bt.dataset.v;store.save(prog);syncSeg();render()});
+function applySticky(){const on=prog.ui.sticky!==false;document.querySelectorAll('.stickyHead').forEach(c=>c.checked=on);['teachers','groups'].forEach(id=>$(id).classList.toggle('sticky',on))}
+document.querySelectorAll('.stickyHead').forEach(c=>c.onchange=()=>{prog.ui.sticky=c.checked;store.save(prog);applySticky()});
+applySticky();
+$('sShow').onchange=()=>{prog.ui.sShow=$('sShow').checked;store.save(prog);if(sel&&sel[2]==='S')sel=null;syncS();render()};
+$('sEdit').onchange=()=>{prog.ui.sEdit=$('sEdit').checked;store.save(prog);sel=null;syncS();render();if(sEdit())msg('S編集中：空きコマをクリックでSを追加、Sをクリックで削除します。','info')};
+function syncS(){$('sEdit').disabled=!sShow();document.body.classList.toggle('sedit',sEdit())}
+$('sClear').onclick=()=>{let n=0;for(let t=0;t<T;t++)for(let s=0;s<S;s++)n+=SL[t][s];if(!n){msg('Sはありません。','info');return}const sb=SL;SL=SL.map(r=>r.map(()=>0));pushHist(b,`S（待機）をすべて削除（${n}コマ）`,[],undefined,undefined,sb);msg(`S（待機）${n}コマをすべて消しました。「1手戻す」で戻せます。`,'info');render()};
+$('sRestore').onclick=()=>{if(!sChanged()){msg('Sは元の配置のままです。','info');return}const sb=SL;SL=SL0;pushHist(b,'S（待機）を元の配置に戻す',[],undefined,undefined,sb);msg('Sを元データの配置に戻しました。授業と重なったSは「注意」に表示されます。','info');render()};
+if(prog.ui.sShow===false)$('sShow').checked=false;if(prog.ui.sEdit)$('sEdit').checked=true;syncS();
+$('relmode').onchange=()=>{prog.ui.relmode=$('relmode').checked;store.save(prog);relCls=null;if(relOn()&&sel)setRel(...sel);render()};
+if(prog.ui.relmode)$('relmode').checked=true;
+$('tdept').onchange=()=>{prog.ui.tdept=$('tdept').value;store.save(prog);render()};$('tq').oninput=render;$('tnoles').onchange=render;
+if(prog.ui.tdept)$('tdept').value=prog.ui.tdept;
+$('reqbox').ontoggle=()=>{prog.ui.reqOpen=$('reqbox').open;store.save(prog)};if(prog.ui.reqOpen)$('reqbox').open=true;
+// ===== フローティングパネル（操作パネル・問題点パネル） =====
+function makeFloat(panel,head,minBtn,dockBtn,key,defPos,fit){
+ const st=()=>prog.ui[key]=prog.ui[key]||{};
+ function place(){const u=st();panel.classList.toggle('floating',!u.dock);panel.classList.toggle('min',!!u.min);
+  minBtn.textContent=u.min?'▸':'▾';if(dockBtn){dockBtn.textContent=u.dock?'⧉ フローティングに戻す':'📌';dockBtn.title=u.dock?'フローティングにする':'画面上部に固定する'}
+  if(u.dock){panel.style.left=panel.style.top='';return}
+  const w=panel.offsetWidth||460,h=panel.offsetHeight||60,hh=document.querySelector('header').offsetHeight||60;
+  if(u.x===undefined){const p=defPos(w,h,hh);u.x=p.x;u.y=p.y}
+  u.x=Math.min(Math.max(8,u.x),window.innerWidth-w-8);u.y=Math.min(Math.max(hh+6,u.y),window.innerHeight-Math.min(h,48)-8);
+  const y=fit?Math.max(hh+6,Math.min(u.y,window.innerHeight-h-8)):u.y;panel.style.left=u.x+'px';panel.style.top=y+'px'}
+ minBtn.onclick=e=>{e.stopPropagation();st().min=!st().min;store.save(prog);place()};
+ if(dockBtn)dockBtn.onclick=e=>{e.stopPropagation();st().dock=!st().dock;store.save(prog);place()};
+ head.ondblclick=e=>{if(e.target.closest('.fbtn'))return;st().min=!st().min;store.save(prog);place()};
+ let pd=null;
+ head.onpointerdown=e=>{if(st().dock||e.target.closest('.fbtn')||e.button!==0)return;pd={dx:e.clientX-panel.offsetLeft,dy:e.clientY-panel.offsetTop};head.setPointerCapture(e.pointerId);e.preventDefault()};
+ head.onpointermove=e=>{if(!pd)return;st().x=e.clientX-pd.dx;st().y=e.clientY-pd.dy;place()};
+ head.onpointerup=head.onpointercancel=()=>{if(pd){pd=null;store.save(prog)}};
+ window.addEventListener('resize',place);return place}
+if(prog.ui.x!==undefined&&!prog.ui.op)prog.ui.op={x:prog.ui.x,y:prog.ui.y,min:prog.ui.min,dock:prog.ui.dock};
+const placePanel=makeFloat($('taskpanel'),$('fhead'),$('fmin'),$('fdock'),'op',(w,h,hh)=>({x:window.innerWidth-w-20,y:hh+12}));
+const placeProb=makeFloat($('probpanel'),$('phead'),$('pmin'),null,'pp',(w,h,hh)=>({x:16,y:window.innerHeight-60}),true);
+if(prog.ui.glow===false){$('glow').checked=false;document.body.classList.add('noglow')}
+if(prog.ui.auto){$('auto').checked=true}
+if(prog.ui.lockMeet===true){$('lockMeet').checked=true;LOCK.meet=true}
+if(prog.ui.lockGrade===false){$('lockGrade').checked=false;LOCK.grade=false}
+syncSeg();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(sel||relCls)){if(sel)sel=null;else relCls=null;msg('');render()}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+renderBuilder();render();placePanel();placeProb();
+if(!atInitial())msg('前回の作業の続きです（初期状態から変更済み）。「初期状態に戻す」でリセットできます。','info');
+
+</script>
+</body>
+</html>
